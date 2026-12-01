@@ -1,16 +1,86 @@
-# OASIS — Frontend
+<div align="center">
+
+# OASIS · Painel Web
 
 **Observação Agroambiental Sensorizada, Inteligente e Sustentável**
 
-Aplicação web da OASIS (IoT + visão computacional para monitoramento e classificação de uvas), do Projeto Integrador **“Inteligência de Dados no Vale do São Francisco”**.
+Aplicação web para monitorar e classificar uvas com IoT e visão computacional<br>
+Projeto Integrador **“Inteligência de Dados no Vale do São Francisco”**
 
-Todos os dados exibidos vêm da API [`oasis-api`](https://github.com/Antonio-avsp/oasis-api): não há dados gerados no navegador. Sem dados registrados, as telas mostram estados vazios e orientam o primeiro passo (cadastrar sensor, importar arquivo ou enviar imagem).
+[![CI/CD](https://github.com/Antonio-avsp/oasis-painel/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/Antonio-avsp/oasis-painel/actions/workflows/ci-cd.yml)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
+![Vercel](https://img.shields.io/badge/Deploy-Vercel-000000?logo=vercel&logoColor=white)
 
-As integrações externas — **ThingSpeak** (monitoramento IoT) e **Embrapa AgroAPI** (RespondeAgro e Agritec v2, na aba Uvas) — também passam pela API: o navegador nunca fala com esses serviços nem recebe chaves. Por isso não há variáveis `VITE_` para elas; a configuração fica no `.env` do oasis-api. Quando uma integração não está configurada, a página explica o que falta em vez de exibir dados substitutos.
+[**Acessar o sistema**](https://oasis-painel-lilac.vercel.app) ·
+[API (backend e IA)](https://github.com/Antonio-avsp/oasis-api) ·
+[Banco de dados](https://github.com/Antonio-avsp/oasis-banco)
 
-## Executando
+</div>
 
-Pré-requisito: a API rodando em `http://localhost:8000` (veja o README do oasis-api).
+---
+
+## Sobre
+
+O **painel da OASIS** é a interface do produtor, do gestor da exportadora e do operador de campo. Nele se acompanha o vinhedo: fotos analisadas por inteligência artificial com os cachos marcados, variedade prevista pela foto comparada com o cadastro do talhão, classificação de cada leitura, indicadores, mapa dos sensores, monitoramento IoT e conteúdo técnico da Embrapa.
+
+Todos os dados exibidos vêm da [API OASIS](https://github.com/Antonio-avsp/oasis-api) — nada é gerado no navegador. Sem dados registrados, as telas mostram estados vazios e orientam o primeiro passo: cadastrar um sensor, importar um arquivo ou enviar uma imagem.
+
+### Principais recursos
+
+- **Análise de imagens com IA:** envio de foto, cachos detectados pelo modelo YOLO desenhados sobre a imagem, confiança por cacho, variedade prevista × cadastrada e classificação final.
+- **Dashboard:** indicadores do período comparados ao anterior, gráficos por dia e hora, mapa, alertas e últimas leituras.
+- **Sensores:** mapa com coordenadas reais, status calculado (online, atenção, offline) e cadastro com token exibido uma única vez.
+- **Monitoramento IoT:** canal do ThingSpeak com atualização automática e aviso de dados desatualizados.
+- **Histórico e classificação:** filtros combináveis, paginação no servidor e exportação CSV.
+- **Importação:** CSV, Excel e JSON com pré-visualização validada pelo servidor.
+- **Conhecimento:** Perguntas e Respostas da Embrapa e épocas de plantio (Zarc) para o Submédio São Francisco.
+- **Administração:** usuários, perfis, exportadoras, matriz de permissões, estado do sistema e auditoria.
+
+## Sumário
+
+- [Arquitetura](#arquitetura)
+- [Tecnologias](#tecnologias)
+- [Como executar](#como-executar)
+- [Páginas](#páginas)
+- [Estrutura do projeto](#estrutura-do-projeto)
+- [Nuvem e deploy](#nuvem-e-deploy)
+- [Segurança](#segurança)
+- [Experiência e estados da interface](#experiência-e-estados-da-interface)
+- [Identidade visual](#identidade-visual)
+- [Testes](#testes)
+- [Equipe](#equipe)
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+  U["Usuário"] -- HTTPS --> V["Vercel (CDN)<br/>SPA React"]
+  V -- "HTTPS + JWT<br/>VITE_API_URL" --> A["API OASIS<br/>Render"]
+  A --> IA["YOLO26 (ONNX)<br/>cachos e variedades"]
+  A --> DB[("PostgreSQL<br/>Supabase")]
+  A --> TS["ThingSpeak"]
+  A --> EM["Embrapa AgroAPI"]
+```
+
+O navegador fala **somente com a API OASIS**. As integrações externas (ThingSpeak e Embrapa) também passam por ela, então nenhuma chave chega ao frontend e não existem variáveis `VITE_` para essas integrações. Quando uma integração não está configurada, a página explica o que falta em vez de exibir dados substitutos.
+
+## Tecnologias
+
+| Área | Tecnologias |
+| --- | --- |
+| Base | React 19, TypeScript, Vite |
+| Dados | TanStack React Query (cache, paginação, atualização automática) |
+| Rotas | React Router (páginas carregadas sob demanda) |
+| Visualização | Chart.js (react-chartjs-2), Leaflet (react-leaflet), Lucide (ícones) |
+| Tipografia | Fraunces e Inter (Fontsource) |
+| Qualidade | Vitest, verificação de tipos completa no build, gitleaks no CI |
+| Hospedagem | Vercel (build no GitHub Actions, CDN global e HTTPS gerenciado) |
+
+## Como executar
+
+Pré-requisitos: Node.js 22+ e a [API OASIS](https://github.com/Antonio-avsp/oasis-api) rodando em `http://localhost:8000`.
 
 ```bash
 npm install
@@ -19,104 +89,141 @@ npm run build      # verificação de tipos + build de produção em dist/
 npm test           # testes (Vitest)
 ```
 
-Para apontar o servidor de desenvolvimento para outra API: `OASIS_API_PROXY=http://192.168.0.10:8000 npm run dev`.
+Para usar outra API em desenvolvimento: `OASIS_API_PROXY=http://192.168.0.10:8000 npm run dev`.
 
-Na primeira execução da API, o administrador inicial é criado com o e-mail `OASIS_ADMIN_EMAIL` (padrão `admin@oasis.agr.br`) e a senha de `OASIS_ADMIN_PASSWORD` — ou uma senha aleatória exibida no terminal da API. Os demais usuários são criados em **Administração → Usuários**.
+Na primeira execução da API, o administrador inicial é criado com o e-mail `OASIS_ADMIN_EMAIL` (padrão `admin@oasis.agr.br`). Os demais usuários são criados em **Administração → Usuários**.
 
-### Produção
+### Build de produção
 
 ```bash
 VITE_API_URL=https://api.suaempresa.com.br npm run build
 ```
 
-`VITE_API_URL` vazio = API na mesma origem do site (ex.: proxy reverso servindo `/api`). `VITE_BASE` define o subdiretório de publicação. `vercel.json` e `public/_redirects` já redirecionam as rotas para o `index.html`. Inclua a origem do site em `CORS_ORIGINS` na API.
-
-## Nuvem
-
-O frontend é publicado na **Vercel** (PaaS: build e CDN global com HTTPS gerenciado). A arquitetura completa (API no Render, banco e fotos no Supabase), os custos e o passo a passo de deploy do zero estão no repositório da API: [`oasis-api/docs/nuvem.md`](https://github.com/Antonio-avsp/oasis-api/blob/main/docs/nuvem.md).
-
-| Item | Onde |
+| Variável | Uso |
 | --- | --- |
-| URL publicada | variável `OASIS_SITE_URL` do ambiente `producao` (ver README da API) |
-| Pipeline | [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml): `npm ci` → testes (Vitest) → build (TypeScript + Vite) → varredura de segredos; na `main`, deploy na Vercel e conferência do site. Execuções na aba **Actions** |
-| Infraestrutura em código | [`vercel.json`](vercel.json): framework, comandos, rotas da SPA, cabeçalhos de segurança e deploy pelo Git desligado (quem publica é o pipeline) |
-| Variáveis | `VITE_API_URL` (endereço HTTPS da API) no ambiente **Production** da Vercel; em desenvolvimento fica vazia e o Vite encaminha `/api` para `localhost:8000` |
-| Segredos do GitHub (ambiente `producao`) | `VERCEL_TOKEN` (token com escopo só do time do projeto e prazo de validade), `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`; variável `OASIS_SITE_URL` |
-| Logs | Vercel → projeto → **Deployments** (build) e **Logs** (acessos) |
+| `VITE_API_URL` | Endereço HTTPS da API. Vazio = API na mesma origem do site (proxy reverso servindo `/api`) |
+| `VITE_BASE` | Subdiretório de publicação (padrão `/`) |
 
-## Segurança
-
-- **Autorização no servidor.** A interface lê as permissões do usuário em `/auth/me` (`canAccess` em `src/services/api.ts`) só para mostrar ou esconder menus; a API recusa com 403 qualquer operação fora da matriz, mesmo chamada direto.
-- **Sessão.** O token JWT vai no cabeçalho `Authorization`; uma resposta 401 (token expirado, inválido ou usuário desativado) leva de volta ao login, e **Sair** apaga o token.
-- **Cabeçalhos** (`vercel.json`): Content-Security-Policy (scripts só do próprio site, sem `eval` nem script inline; a página não pode ser embutida em outro site), `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` e `Permissions-Policy`. HTTPS é obrigatório na Vercel.
-- Controles completos (matriz RBAC, isolamento, senhas, segredos e testes): [`oasis-api/docs/seguranca.md`](https://github.com/Antonio-avsp/oasis-api/blob/main/docs/seguranca.md).
+`vercel.json` e `public/_redirects` já redirecionam as rotas da SPA para o `index.html`. A origem do site precisa estar em `CORS_ORIGINS` na API.
 
 ## Páginas
 
 | Rota | Perfis | Conteúdo |
 | --- | --- | --- |
-| `/` | público | Página institucional e educativa: o projeto em linguagem simples, conhecendo as uvas (ciclo da videira, Vale do São Francisco), como usar a plataforma, benefícios (sem promessas de resultado) e atalhos; números agregados reais só quando existem |
-| `/uvas` | público | Abas **Perguntas e respostas** (busca na Coleção 500 Perguntas 500 Respostas da Embrapa, livro sobre uva ou toda a coleção, com fonte, data da consulta e link do livro), **Época de plantio** (Zarc via Agritec v2 para municípios do Submédio São Francisco) e **Variedades monitoradas** (catálogo do projeto) |
-| `/uvas/:id` | público | Ficha e critérios da variedade, busca da variedade na Embrapa; com login, histórico real |
-| `/sobre` | público | Documentação técnica fiel à implementação: situação de cada funcionalidade (com o estado das integrações consultado na API), arquitetura, ThingSpeak, Embrapa, YOLO, tecnologias, fluxo de dados, segurança e referências |
-| `/monitoramento` | todos | Canal do ThingSpeak: campos com os nomes do canal, último valor e horário, mín./máx., gráficos (últimos registros, 24 h, 7 ou 30 dias), atualização automática, avisos de canal sem dados ou resposta desatualizada |
-| `/login` | público | Login com mensagens de erro e bloqueio por tentativas; orientação de redefinição de senha pelo administrador |
-| `/dashboard` | todos | Indicadores do período com comparação ao período anterior, ambiente (temperatura/umidade), gráficos por dia/hora, evolução, sensores, variedades, mapa, alertas e últimas leituras |
-| `/sensores` | admin, gestor, operador | Mapa com coordenadas reais, status calculado, filtros por status/bloco/busca, tabela e cartões; cadastro de sensor (admin e gestor) com exibição única do token |
-| `/sensores/:id` | admin, gestor, operador | Indicadores, leituras por dia, condições ambientais, bateria e sinal, leituras paginadas; editar, gerar token, desativar, registrar medição |
-| `/analises` | admin, gestor, operador | **Enviar imagem** (escolha → validação de formato, tamanho, HEIC e arquivo corrompido → prévia → análise na API → imagem enviada × imagem com caixas, detecções por classe com quantidade e confiança, orientação quando nada é detectado; ficha do modelo em uso — dados de treino do Embrapa WGISD, métricas de teste, o que cada parte decide e limitações — informada pela API) e **Painel analítico** filtrável |
-| `/classificacao` | todos | Resultado por variedade (quantidade, % por classificação, confiança), filtro por tipo e período, evolução e maturação |
-| `/historico`, `/historico/:id` | todos | Histórico paginado no servidor com filtros combináveis (período, sensor, bloco, variedade, qualidade, classificação, maturação, origem, busca), ordenação, exportação CSV, detalhe e exclusão (admin e gestor) |
-| `/importacao` | admin, gestor | Importação de leituras, sensores e medições (CSV, Excel, JSON) com pré-visualização validada pelo servidor, tratamento de duplicados e histórico de importações |
-| `/administracao` | admin | Usuários e perfis, organizações (exportadoras), matriz de permissões, estado do sistema, auditoria e integração de dispositivos |
+| `/` | público | Página institucional: o projeto em linguagem simples, as uvas e o Vale do São Francisco, como usar a plataforma e números agregados reais quando existem |
+| `/uvas` | público | **Perguntas e respostas** da Embrapa (Coleção 500 Perguntas 500 Respostas), **Época de plantio** (Zarc via Agritec v2) e **Variedades monitoradas** |
+| `/uvas/:id` | público | Ficha da variedade, busca na Embrapa e, com login, histórico real |
+| `/sobre` | público | Documentação técnica: situação de cada funcionalidade, arquitetura, IoT, Embrapa, YOLO, tecnologias, fluxo de dados e segurança |
+| `/login` | público | Login com mensagens de erro, bloqueio por tentativas e orientação de redefinição |
+| `/dashboard` | todos | Indicadores com comparação ao período anterior, ambiente, gráficos por dia/hora, evolução, sensores, variedades, mapa, alertas e últimas leituras |
+| `/monitoramento` | todos | Canal do ThingSpeak: campos, último valor, mín./máx., gráficos (recentes, 24 h, 7 ou 30 dias) e atualização automática |
+| `/sensores` | admin, gestor, operador | Mapa, status, filtros, tabela e cartões; cadastro de sensor (admin e gestor) |
+| `/sensores/:id` | admin, gestor, operador | Indicadores, leituras por dia, ambiente, bateria e sinal; editar, gerar token, desativar, registrar medição |
+| `/analises` | admin, gestor, operador | **Enviar imagem** (validação, prévia, análise, imagem com caixas, detecções e ficha do modelo) e **Painel analítico** |
+| `/classificacao` | todos | Resultado por variedade, filtros, evolução e maturação |
+| `/historico` · `/historico/:id` | todos | Histórico paginado com filtros, ordenação, exportação CSV, detalhe da leitura e exclusão (admin e gestor) |
+| `/importacao` | admin, gestor | Leituras, sensores e medições (CSV, Excel, JSON) com pré-visualização e histórico |
+| `/administracao` | admin | Usuários, organizações, matriz de permissões, estado do sistema, auditoria e integração de dispositivos |
 | `/conta` | todos | Dados do usuário e troca de senha |
 
-Perfis: administrador, gestor (exportadora) e operador (campo e logística). Cada um vê só os dados da própria exportadora. As permissões vêm da API (`/auth/me`), que aplica a mesma matriz em todas as rotas; esconder um menu aqui é conveniência, o bloqueio real é no servidor.
+Perfis: **administrador**, **gestor** (exportadora) e **operador** (campo e logística). Cada um vê só os dados da própria exportadora; esconder um menu aqui é conveniência, o bloqueio real é feito pela API.
 
-## Estrutura
+## Estrutura do projeto
 
 ```
 src/
-├── services/http.ts      # fetch com token, timeout, erros em português, download e imagens autenticadas
-├── services/api.ts       # funções tipadas para cada endpoint + matriz de permissões
-├── services/thingspeak.ts  # canal do ThingSpeak (via API OASIS)
-├── services/embrapa.ts     # RespondeAgro e Agritec (via API OASIS)
-├── hooks/queries.ts      # consultas React Query (cache, paginação, atualização automática do monitoramento)
-├── context/AuthContext   # sessão validada em /auth/me; expiração encerra a sessão
-├── data/                 # tipos do contrato da API, rótulos e catálogo de variedades
-├── lib/                  # períodos, formatação, séries do ThingSpeak, janelas do Zarc, validação de upload, resumo de detecções
+├── pages/                  # uma página por rota (carregadas sob demanda)
 ├── components/
-│   ├── layout/           # Navbar (menu superior), PageHeader (faixa no estilo da landing), rodapé, guardas de rota
-│   ├── home/ about/      # seções da página inicial e da documentação técnica
-│   ├── embrapa/          # busca de perguntas e respostas e painel do Zarc
-│   ├── reading/          # imagem real da leitura com as caixas de detecção
-│   ├── analysis/         # envio de imagem, resultado (comparação e classes), modelo em uso, detalhe da leitura
-│   ├── sensors/          # formulário de sensor e exibição do token
-│   ├── charts/ map/ ui/  # gráficos (Chart.js), mapa (Leaflet), estados, integrações pendentes, toasts, filtros
-│   └── landing/ grape/   # elementos decorativos e ilustração procedural dos cachos, biblioteca de variedades
-├── pages/                # uma página por rota (carregadas sob demanda)
-└── styles/               # tokens, componentes, landing, content (início e sobre), app.css e integrations.css
+│   ├── layout/             # menu, cabeçalho de página, rodapé e guardas de rota
+│   ├── analysis/           # envio de imagem, resultado, modelo em uso, detalhe da leitura
+│   ├── reading/            # foto real da leitura com as caixas de detecção
+│   ├── sensors/            # formulário de sensor e exibição do token
+│   ├── embrapa/            # perguntas e respostas e painel do Zarc
+│   ├── charts/ map/ ui/    # gráficos, mapa, estados, filtros, notificações
+│   └── home/ about/ landing/ grape/   # página inicial, documentação e ilustrações
+├── services/
+│   ├── http.ts             # fetch com token, timeout, erros em português, imagens autenticadas
+│   ├── api.ts              # funções tipadas de cada endpoint + matriz de permissões
+│   ├── thingspeak.ts       # canal do ThingSpeak (via API)
+│   └── embrapa.ts          # RespondeAgro e Agritec (via API)
+├── hooks/queries.ts        # consultas React Query
+├── context/AuthContext.tsx # sessão validada em /auth/me
+├── data/                   # tipos do contrato da API, rótulos e catálogo de variedades
+├── lib/                    # períodos, formatação, séries, Zarc, validação de upload, detecções
+└── styles/                 # tokens de design e folhas de estilo por área
 ```
 
-## Estados e feedback
+## Nuvem e deploy
 
-Toda consulta tem estado de carregamento, erro (com “Tentar novamente” e mensagem específica para falta de conexão com a API ou falta de permissão) e vazio. Indicadores sem base exibem “—” em vez de zero inventado; a evolução das classificações pede pelo menos dois dias com dados. Ações (cadastro, envio, importação, exclusão, troca de senha) mostram progresso, erros de validação do servidor e notificação de sucesso, e atualizam automaticamente as telas dependentes.
+O frontend é publicado na **Vercel** (PaaS: build, CDN global e HTTPS gerenciado). Quem publica é o pipeline do GitHub Actions — o deploy automático pelo Git da Vercel fica desligado em `vercel.json`.
 
-Integrações têm, além disso, o estado **não configurado** (explica o que o administrador precisa definir), a **fonte e a data da consulta** em cada resultado e, no monitoramento, o aviso de **dados desatualizados** quando o ThingSpeak falha e a API devolve a última resposta válida. O HTML das respostas da Embrapa chega sanitizado pela API.
+```mermaid
+flowchart LR
+  P["push / pull request"] --> T["npm ci → Vitest → build<br/>(TypeScript + Vite)"]
+  P --> S["gitleaks<br/>(todo o histórico)"]
+  T --> D{"branch main?"}
+  S --> D
+  D -- sim --> V["vercel build + deploy --prod"] --> C["confere o site no ar"]
+```
 
-## Testes
+| Item | Onde |
+| --- | --- |
+| URL publicada | https://oasis-painel-lilac.vercel.app |
+| Pipeline | [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) — execuções na aba **Actions** |
+| Infraestrutura em código | [`vercel.json`](vercel.json): framework, comandos, rotas da SPA e cabeçalhos de segurança |
+| Variável na Vercel (Production) | `VITE_API_URL` = endereço HTTPS da API |
+| Ambiente `producao` no GitHub | secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`; variável `OASIS_SITE_URL` |
+| Logs | Vercel → projeto → **Deployments** (build) e **Logs** (acessos) |
 
-`npm test` roda os testes Vitest das funções puras (períodos, séries do ThingSpeak, janelas do Zarc, validação de upload e resumo das detecções). `npm run build` faz a verificação de tipos completa.
+Arquitetura completa em nuvem (API no Render, banco e fotos no Supabase, custos e deploy do zero): [`oasis-api/docs/nuvem.md`](https://github.com/Antonio-avsp/oasis-api/blob/main/docs/nuvem.md).
+
+## Segurança
+
+- **Autorização no servidor:** a interface lê as permissões em `/auth/me` só para mostrar ou esconder menus; a API recusa com 403 qualquer operação fora da matriz, mesmo chamada diretamente.
+- **Sessão:** o JWT vai no cabeçalho `Authorization`; uma resposta 401 (token expirado, inválido ou usuário desativado) volta para o login, e **Sair** apaga o token.
+- **Cabeçalhos** (`vercel.json`): Content-Security-Policy sem `eval` nem script inline, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` e `Permissions-Policy`. HTTPS obrigatório.
+- **Sem segredos no bundle:** nenhuma chave de integração existe no frontend.
+
+Controles completos (RBAC, isolamento, senhas e testes): [`oasis-api/docs/seguranca.md`](https://github.com/Antonio-avsp/oasis-api/blob/main/docs/seguranca.md).
+
+## Experiência e estados da interface
+
+- Toda consulta tem estado de **carregamento**, **erro** (com “Tentar novamente” e mensagem específica para falta de conexão ou de permissão) e **vazio**.
+- Indicadores sem base exibem “—” em vez de um zero inventado; a evolução das classificações pede pelo menos dois dias com dados.
+- Ações (cadastro, envio, importação, exclusão, troca de senha) mostram progresso, erros de validação do servidor e notificação de sucesso, e atualizam as telas dependentes.
+- Integrações têm o estado **não configurado**, a **fonte e a data da consulta** em cada resultado e o aviso de **dados desatualizados** quando o serviço externo falha.
 
 ## Identidade visual
 
-- Vinho (`#6d1c3f` / `#86264e`), rosa claro e branco; cores de status (verde, amarelo, vermelho) sempre com ícone e rótulo.
-- A área autenticada segue o estilo da página inicial: menu transparente centralizado no topo (ganha fundo ao rolar), faixa vinho com sobretítulo e título em Fraunces, e cartões sobrepostos à faixa. Em telas menores o menu vira o botão ☰.
-- Tipografia Fraunces (títulos da página pública) e Inter (interface).
-- As figuras de cachos da página inicial e da biblioteca são ilustrações vetoriais e estão marcadas como tal; nas leituras, a imagem exibida é a foto real processada pela API.
-- Com o modelo de cachos publicado na API (YOLO26n treinado com fotos reais do Embrapa WGISD), o resultado mostra “Confiança do modelo (cacho principal)”, “Variedade (cadastro do talhão)” — o modelo localiza os cachos, mas não identifica variedades — e a origem de cada detecção (“Modelo YOLO” para os cachos, “Análise de cor” para as anomalias), com o aviso de que o resultado é uma previsão do modelo.
-- Com a análise de cor sozinha (sem modelo), o resultado mostra “Variedade (cadastro do talhão)” e “Índice da análise de cor” em vez de “Uva identificada” e “Confiança”, porque a variedade não é reconhecida pela imagem e o índice não é uma probabilidade.
+- Paleta vinho (`#6d1c3f` / `#86264e`), rosa claro e branco; cores de status sempre acompanhadas de ícone e rótulo.
+- Tipografia **Fraunces** nos títulos e **Inter** na interface.
+- Área autenticada no mesmo estilo da página inicial: menu transparente no topo, faixa vinho com título e cartões sobrepostos. Em telas menores, menu ☰.
+- **Transparência da IA:** cada informação mostra sua origem — selo “Modelo YOLO” nos cachos; bloco “Variedade pela foto · previsão do modelo” comparado com o talhão (“Confere com o talhão”, “Diferente do talhão — vale conferir em campo”, “Variedade fora do catálogo” ou “Baixa confiança”); selo “Análise de cor” nas anomalias, exibidas como índice e não como probabilidade.
+- As ilustrações de cachos da página inicial são vetoriais e marcadas como tal; nas leituras, a imagem é a foto real processada pela API.
+
+## Testes
+
+```bash
+npm test            # Vitest: períodos, séries do ThingSpeak, janelas do Zarc, validação de upload,
+                    # resumo das detecções e matriz de acesso
+npm run build       # verificação de tipos completa + build de produção
+```
+
+Os dois comandos rodam no CI a cada push e pull request.
+
+## Equipe
+
+| Integrante |
+| --- |
+| Antonio Vinícius |
+| Renan Souza |
+| Lucas Vinícius |
+| Vitória Barboza |
 
 ---
 
+<div align="center">
+
 A classificação é baseada na análise computacional da imagem e **não substitui a avaliação agronômica profissional**.
+
+</div>
