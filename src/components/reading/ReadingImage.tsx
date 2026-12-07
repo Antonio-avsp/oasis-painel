@@ -31,7 +31,7 @@ function boxClass(d: Detection) {
 
 function NoImage({ reading }: { reading: Reading }) {
   const reason =
-    reading.source === 'importacao' ? 'Registro importado de arquivo — sem imagem associada.' : reading.source === 'demonstracao' ? 'Registro de demonstração — sem imagem.' : 'Imagem não disponível.';
+    reading.source === 'importacao' ? 'Resultado importado de planilha, sem foto.' : reading.source === 'demonstracao' ? 'Exemplo de demonstração, sem foto.' : 'Foto não disponível.';
   return (
     <div className="reading-noimage">
       <ImageOff aria-hidden="true" />
@@ -45,7 +45,7 @@ export function ReadingImage({ reading, thumb = false, showBoxes = true }: { rea
   const path = thumb ? (reading.thumbUrl ?? reading.imageUrl) : reading.imageUrl;
   const { url, error, loading } = useAuthImage(path);
   if (!path) return thumb ? <div className="reading-thumb-empty" aria-label="Sem imagem"><ImageOff aria-hidden="true" /></div> : <NoImage reading={reading} />;
-  if (error) return thumb ? <div className="reading-thumb-empty"><ImageOff aria-hidden="true" /></div> : <div className="reading-noimage"><ImageOff aria-hidden="true" /><span>Não foi possível carregar a imagem.</span></div>;
+  if (error) return thumb ? <div className="reading-thumb-empty"><ImageOff aria-hidden="true" /></div> : <div className="reading-noimage"><ImageOff aria-hidden="true" /><span>Não foi possível carregar a foto.</span></div>;
   return (
     <div className={`reading-figure ${thumb ? 'is-thumb' : ''} ${loading ? 'is-loading' : ''}`}>
       {url && <img src={url} alt={`Captura ${reading.id} do sensor ${reading.sensorId}`} loading="lazy" decoding="async" />}

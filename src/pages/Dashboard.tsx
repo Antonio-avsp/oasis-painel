@@ -31,7 +31,7 @@ function GettingStarted() {
             <Cpu aria-hidden="true" />
             <div>
               <strong>Cadastre os sensores</strong>
-              <span>Código, talhão, variedade e coordenadas. O token do dispositivo é exibido no cadastro.</span>
+              <span>Informe o nome, o talhão, a variedade e a localização de cada sensor.</span>
             </div>
             <Link to="/sensores?novo=1" className="btn btn-secondary btn-sm">
               Cadastrar
@@ -43,7 +43,7 @@ function GettingStarted() {
             <FileUp aria-hidden="true" />
             <div>
               <strong>Importe dados existentes</strong>
-              <span>Leituras históricas, sensores ou medições ambientais em CSV, Excel ou JSON.</span>
+              <span>Traga de uma planilha os resultados antigos, os sensores ou as medições do campo.</span>
             </div>
             <Link to="/importacao" className="btn btn-secondary btn-sm">
               Importar
@@ -53,8 +53,8 @@ function GettingStarted() {
         <li>
           <ImageUp aria-hidden="true" />
           <div>
-            <strong>Envie uma imagem</strong>
-            <span>Foto de um cacho, associada a um sensor, analisada na hora.</span>
+            <strong>Envie uma foto</strong>
+            <span>Envie a foto de um cacho e receba o resultado na hora.</span>
           </div>
           <Link to="/analises" className="btn btn-secondary btn-sm">
             Enviar
@@ -93,7 +93,7 @@ export default function Dashboard() {
       <PageHeader
         eyebrow="Visão geral"
         title={`Olá, ${user?.name.split(' ')[0]}`}
-        description={`Painel de ${formatLongDate(new Date())}${s?.lastReadingAt ? ` · última leitura ${formatRelative(s.lastReadingAt)}` : ''}`}
+        description={`Resumo de ${formatLongDate(new Date())}${s?.lastReadingAt ? ` · última leitura ${formatRelative(s.lastReadingAt)}` : ''}`}
         actions={<PeriodPicker value={period} from={from} to={to} onChange={setPeriod} />}
       />
 
@@ -104,10 +104,10 @@ export default function Dashboard() {
         <KpiCard
           loading={sensors.isPending}
           icon={<Cpu />}
-          label="Sensores comunicando"
+          label="Sensores funcionando"
           value={s ? s.sensorsOnline + s.sensorsAttention : null}
           total={s ? String(s.sensorsTotal) : undefined}
-          foot={s ? (s.sensorsTotal ? `${s.sensorsOffline} offline · ${s.sensorsAttention} em atenção` : 'nenhum sensor cadastrado') : undefined}
+          foot={s ? (s.sensorsTotal ? `${s.sensorsOffline} sem sinal · ${s.sensorsAttention} em atenção` : 'nenhum sensor cadastrado') : undefined}
         />
         <KpiCard
           loading={summary.isPending}
@@ -139,7 +139,7 @@ export default function Dashboard() {
           foot={s ? `${counts.critica} necessitam atenção · ${counts.atencao} em atenção` : undefined}
         />
         <KpiCard loading={summary.isPending} icon={<Grape />} label="Cachos identificados" value={s?.clusters ?? null} foot={s ? `em ${formatNumber(s.readings)} leituras` : undefined} />
-        <KpiCard loading={summary.isPending} icon={<Sparkles />} label="Confiança média" value={s?.avgConfidence != null ? s.avgConfidence * 100 : null} decimals={1} suffix="%" accent="neutral" foot="detecção do cacho" />
+        <KpiCard loading={summary.isPending} icon={<Sparkles />} label="Confiança média" value={s?.avgConfidence != null ? s.avgConfidence * 100 : null} decimals={1} suffix="%" accent="neutral" foot="certeza ao encontrar os cachos" />
         {s && s.environment.measurements > 0 && (
           <>
             <KpiCard icon={<Thermometer />} label="Temperatura média" value={s.environment.avgTemperatureC} decimals={1} suffix=" °C" accent="neutral" foot={`${formatNumber(s.environment.measurements)} medições`} />
@@ -200,7 +200,7 @@ export default function Dashboard() {
           title="Evolução das classificações"
           subtitle={`Percentual diário · ${PERIOD_TEXT[hourly ? '7' : period]}`}
           legend={<QualityLegend />}
-          table={evolution.data ? { columns: ['Dia', '% Boa', '% Atenção', '% Necessita atenção', 'Leituras'], rows: evolution.data.map((d) => [d.label, ...QUALITY_ORDER.map((q) => (d.total ? `${Math.round((d[q] / d.total) * 100)}%` : '—')), d.total]) } : undefined}
+          table={evolution.data ? { columns: ['Dia', '% Boa', '% Atenção', '% Necessita atenção', 'Leituras'], rows: evolution.data.map((d) => [d.label, ...QUALITY_ORDER.map((q) => (d.total ? `${Math.round((d[q] / d.total) * 100)}%` : '-')), d.total]) } : undefined}
         >
           {evolution.isPending ? (
             <LoadingBlock />
@@ -266,7 +266,7 @@ export default function Dashboard() {
           <div className="card-head">
             <div>
               <h3 className="card-title">Mapa dos sensores</h3>
-              <p className="card-sub">Posição cadastrada de cada dispositivo</p>
+              <p className="card-sub">Localização de cada sensor</p>
             </div>
             <Link to="/sensores" className="link">
               Sensores <ArrowRight />

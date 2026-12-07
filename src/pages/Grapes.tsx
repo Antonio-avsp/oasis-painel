@@ -6,9 +6,9 @@ import { VarietyLibrary } from '../components/grape/VarietyLibrary';
 import { PageHero } from '../components/layout/PageHero';
 
 const TABS = [
-  { id: 'perguntas', label: 'Perguntas e respostas', icon: MessagesSquare, hint: 'Conteúdo técnico da Embrapa sobre o cultivo da uva.' },
-  { id: 'plantio', label: 'Época de plantio (Zarc)', icon: CalendarRange, hint: 'Janelas de plantio de menor risco climático por município.' },
-  { id: 'variedades', label: 'Variedades monitoradas', icon: Grape, hint: 'As uvas do catálogo usado nas análises da OASIS.' },
+  { id: 'perguntas', label: 'Perguntas e respostas', icon: MessagesSquare, hint: 'Respostas de pesquisadores da Embrapa sobre o cultivo da uva.' },
+  { id: 'plantio', label: 'Época de plantio', icon: CalendarRange, hint: 'Os melhores períodos para plantar em cada município, com menos risco de perdas pelo clima.' },
+  { id: 'variedades', label: 'Variedades', icon: Grape, hint: 'As uvas acompanhadas nas análises da OASIS.' },
 ] as const;
 
 type TabId = (typeof TABS)[number]['id'];
@@ -23,7 +23,7 @@ export default function Grapes() {
       <PageHero
         eyebrow="Viticultura"
         title="Uvas"
-        description="Perguntas e respostas da Embrapa sobre o cultivo da uva, épocas de plantio indicadas pelo Zoneamento Agrícola de Risco Climático e as variedades acompanhadas pelo projeto."
+        description="Perguntas e respostas da Embrapa sobre o cultivo da uva, as melhores épocas de plantio e as variedades acompanhadas pelo projeto."
       />
       <div className="container page-body">
         <div className="card grape-tabs">

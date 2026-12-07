@@ -12,7 +12,7 @@ export default function NotFound({ inline = false, title = 'Página não encontr
             <SearchX />
           </div>
           <h2>{title}</h2>
-          <p>O registro pode ter sido excluído ou o endereço está incorreto.</p>
+          <p>Ele pode ter sido excluído ou o endereço está incorreto.</p>
           <Link to={back} className="btn btn-secondary">
             <ArrowLeft /> Voltar
           </Link>

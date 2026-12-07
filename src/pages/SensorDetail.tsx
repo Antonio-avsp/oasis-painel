@@ -75,7 +75,7 @@ function EnvironmentForm({ sensorId, onDone }: { sensorId: string; onDone: () =>
         </div>
         {field('temperatureC', 'Temperatura (°C)', '−20 a 60')}
         {field('humidityPct', 'Umidade do ar (%)', '0 a 100')}
-        {field('luminosityLux', 'Luminosidade (lux)', '0 a 200000')}
+        {field('luminosityLux', 'Luminosidade (lux)', '0 a 200.000')}
         {field('soilMoisturePct', 'Umidade do solo (%)', '0 a 100')}
       </div>
       {error && <div className="form-error">{error}</div>}
@@ -180,7 +180,7 @@ export default function SensorDetail() {
           decimals={1}
           suffix=" °C"
           accent="neutral"
-          foot={sum?.environment.measurements ? `${formatNumber(sum.environment.measurements)} medições · umidade ${formatMeasure(sum.environment.avgHumidityPct, '%', 0)}` : 'sem medições ambientais'}
+          foot={sum?.environment.measurements ? `${formatNumber(sum.environment.measurements)} medições · umidade ${formatMeasure(sum.environment.avgHumidityPct, '%', 0)}` : 'sem medições do campo'}
         />
       </div>
 
@@ -194,29 +194,29 @@ export default function SensorDetail() {
           {!byDay.data ? <LoadingBlock /> : (sum?.readings ?? 0) === 0 ? <EmptyState compact title="Sem leituras no período" /> : <AnalysesByDayChart days={byDay.data} />}
         </ChartCard>
         <section className="card card-pad sensor-panel">
-          <h3 className="card-title">Dispositivo</h3>
+          <h3 className="card-title">Informações do sensor</h3>
           <dl className="kv">
             <dt>Variedade do talhão</dt>
             <dd>
               <VarietyTag id={s.varietyId} />
             </dd>
-            <dt>Dispositivo</dt>
-            <dd>{s.device ?? '—'}</dd>
-            <dt>Firmware</dt>
-            <dd>{s.firmware ?? '—'}</dd>
+            <dt>Modelo do equipamento</dt>
+            <dd>{s.device ?? '-'}</dd>
+            <dt>Versão do software</dt>
+            <dd>{s.firmware ?? '-'}</dd>
             <dt>Bateria / sinal</dt>
             <dd className="row" style={{ gap: 10 }}>
               <BatteryMeter value={s.battery} />
               <SignalMeter dbm={s.signal} />
             </dd>
-            <dt>Intervalo de captura</dt>
+            <dt>Intervalo entre fotos</dt>
             <dd>{s.captureIntervalMin} min</dd>
-            <dt>Última comunicação</dt>
+            <dt>Último sinal</dt>
             <dd>{s.lastCommunication ? `${formatDateTime(s.lastCommunication)} (${formatRelative(s.lastCommunication)})` : 'nunca'}</dd>
-            <dt>Coordenadas</dt>
+            <dt>Localização</dt>
             <dd className="mono">{s.hasValidLocation ? `${s.lat!.toFixed(5)}, ${s.lng!.toFixed(5)}` : 'não informadas'}</dd>
             <dt>Instalado em</dt>
-            <dd>{s.installedAt ? formatDate(`${s.installedAt}T12:00:00`) : '—'}</dd>
+            <dd>{s.installedAt ? formatDate(`${s.installedAt}T12:00:00`) : '-'}</dd>
             <dt>Total de análises</dt>
             <dd>{formatNumber(s.analysesCount)}</dd>
           </dl>
@@ -230,7 +230,7 @@ export default function SensorDetail() {
               {can('gerenciarSensores') && (
                 <>
                   <button className="btn btn-secondary btn-sm" onClick={() => setModal('token')}>
-                    <KeyRound /> Gerar novo token
+                    <KeyRound /> Nova chave de acesso
                   </button>
                   <button className="btn btn-ghost btn-sm" onClick={() => setModal('toggle')}>
                     {s.active ? <Pause /> : <Play />} {s.active ? 'Desativar' : 'Reativar'}
@@ -244,16 +244,16 @@ export default function SensorDetail() {
 
       <div className="grid-2">
         <ChartCard
-          title="Condições ambientais"
+          title="Clima no talhão"
           subtitle="Temperatura e umidade do ar medidas no talhão"
-          table={envPoints.length ? { columns: ['Data/hora', 'Temperatura (°C)', 'Umidade (%)', 'Luminosidade (lux)', 'Umidade do solo (%)', 'Origem'], rows: envPoints.map((p) => [formatDateTime(p.measuredAt), p.temperatureC ?? '—', p.humidityPct ?? '—', p.luminosityLux ?? '—', p.soilMoisturePct ?? '—', p.source]) } : undefined}
+          table={envPoints.length ? { columns: ['Data e hora', 'Temperatura (°C)', 'Umidade (%)', 'Luminosidade (lux)', 'Umidade do solo (%)', 'Origem'], rows: envPoints.map((p) => [formatDateTime(p.measuredAt), p.temperatureC ?? '-', p.humidityPct ?? '-', p.luminosityLux ?? '-', p.soilMoisturePct ?? '-', p.source]) } : undefined}
         >
           {env.isPending ? (
             <LoadingBlock />
           ) : env.isError ? (
             <ErrorState error={env.error} compact />
           ) : envPoints.length === 0 ? (
-            <EmptyState compact icon={<Thermometer aria-hidden="true" />} title="Sem medições ambientais no período">
+            <EmptyState compact icon={<Thermometer aria-hidden="true" />} title="Sem medições do clima no período">
               O dispositivo envia temperatura e umidade quando tem um DHT22; também é possível registrar ou importar medições.
             </EmptyState>
           ) : (
@@ -262,13 +262,13 @@ export default function SensorDetail() {
         </ChartCard>
         <ChartCard
           title="Bateria e sinal"
-          subtitle={`Informados pelo dispositivo · últimos ${telemetryDays} dias`}
-          table={telePoints.length ? { columns: ['Data/hora', 'Bateria (%)', 'Sinal (dBm)', 'Firmware'], rows: telePoints.map((p) => [formatDateTime(p.receivedAt), p.battery ?? '—', p.signal ?? '—', p.firmware ?? '—']) } : undefined}
+          subtitle={`Informados pelo sensor · últimos ${telemetryDays} dias`}
+          table={telePoints.length ? { columns: ['Data e hora', 'Bateria (%)', 'Sinal', 'Versão do software'], rows: telePoints.map((p) => [formatDateTime(p.receivedAt), p.battery ?? '-', p.signal ?? '-', p.firmware ?? '-']) } : undefined}
         >
           {telemetry.isPending ? (
             <LoadingBlock />
           ) : telePoints.length === 0 ? (
-            <EmptyState compact title="Sem telemetria no período">O histórico aparece quando o dispositivo envia bateria e sinal.</EmptyState>
+            <EmptyState compact title="Sem dados de bateria e sinal no período">Eles aparecem quando o sensor envia essas informações.</EmptyState>
           ) : (
             <TelemetryChart labels={telePoints.map((p) => shortStamp(p.receivedAt))} battery={telePoints.map((p) => p.battery)} signal={telePoints.map((p) => p.signal)} />
           )}
@@ -322,8 +322,8 @@ export default function SensorDetail() {
       <SensorDeleteModal sensor={modal === 'delete' ? s : null} onClose={() => setModal(null)} onDeleted={() => navigate('/sensores', { replace: true })} />
       <Modal open={modal === 'env'} onClose={() => setModal(null)} label="Registrar medição" size="sm">
         <div className="modal-body">
-          <h2 className="modal-title">Registrar medição ambiental</h2>
-          <p className="muted small">Lançamento manual para {s.id}. Fica identificado como “manual” no histórico.</p>
+          <h2 className="modal-title">Registrar medição do clima</h2>
+          <p className="muted small">Medição feita à mão para {s.id}. Ela aparece como “manual” no histórico.</p>
           <EnvironmentForm sensorId={s.id} onDone={() => setModal(null)} />
         </div>
       </Modal>
@@ -334,7 +334,7 @@ export default function SensorDetail() {
           setToken(null);
           regen.reset();
         }}
-        label="Gerar novo token"
+        label="Gerar nova chave de acesso"
         size="sm"
       >
         <div className="modal-body">
@@ -342,15 +342,15 @@ export default function SensorDetail() {
             <TokenReveal sensorId={s.id} token={token} onDone={() => { setModal(null); setToken(null); regen.reset(); }} />
           ) : (
             <>
-              <h2 className="modal-title">Gerar novo token?</h2>
-              <p>O token atual de {s.id} deixará de funcionar imediatamente. O dispositivo só voltará a enviar dados depois de receber o novo token.</p>
+              <h2 className="modal-title">Gerar nova chave de acesso?</h2>
+              <p>A chave atual de {s.id} deixa de funcionar na hora. O sensor só volta a enviar dados depois de receber a nova chave.</p>
               {regen.isError && <div className="form-error">{errorMessage(regen.error)}</div>}
               <div className="form-actions">
                 <button className="btn btn-secondary" onClick={() => setModal(null)}>
                   Cancelar
                 </button>
                 <button className="btn btn-primary" onClick={() => regen.mutate()} disabled={regen.isPending}>
-                  {regen.isPending && <span className="spinner" />} Gerar token
+                  {regen.isPending && <span className="spinner" />} Gerar chave
                 </button>
               </div>
             </>
@@ -360,7 +360,7 @@ export default function SensorDetail() {
       <Modal open={modal === 'toggle'} onClose={() => setModal(null)} label="Alterar situação do sensor" size="sm">
         <div className="modal-body">
           <h2 className="modal-title">{s.active ? 'Desativar' : 'Reativar'} {s.id}?</h2>
-          <p>{s.active ? 'Sensores desativados não recebem novas imagens e aparecem como “Inativo”. O histórico é mantido.' : 'O sensor volta a aceitar imagens e o status passa a ser calculado pela comunicação.'}</p>
+          <p>{s.active ? 'Sensores desativados não recebem novas fotos e aparecem como “Inativo”. O histórico é mantido.' : 'O sensor volta a aceitar fotos e a situação passa a seguir os sinais que ele envia.'}</p>
           <div className="form-actions">
             <button className="btn btn-secondary" onClick={() => setModal(null)}>
               Cancelar

@@ -1593,3 +1593,9 @@ p.small {
     justify-content: center;
   }
 }
+
+.formats-notice {
+  margin-top: 10px;
+  padding: 10px 12px;
+  font-size: 13.5px;
+}

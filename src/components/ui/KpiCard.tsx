@@ -42,7 +42,7 @@ export function KpiCard({ icon, label, value, decimals = 0, suffix, total, foot,
         <span className="kpi-icon">{icon}</span>
       </div>
       <div className="kpi-value">
-        {loading ? <span className="skeleton" style={{ display: 'inline-block', width: 72, height: 28 }} /> : value === null ? <span className="kpi-empty">—</span> : <CountUp value={value} decimals={decimals} suffix={suffix} />}
+        {loading ? <span className="skeleton" style={{ display: 'inline-block', width: 72, height: 28 }} /> : value === null ? <span className="kpi-empty">-</span> : <CountUp value={value} decimals={decimals} suffix={suffix} />}
         {total && !loading && <small> / {total}</small>}
       </div>
       {(foot || deltaEl) && (

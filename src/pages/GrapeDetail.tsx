@@ -111,7 +111,7 @@ export default function GrapeDetail() {
               <LogIn />
             </div>
             <h2>Entre para ver o histórico</h2>
-            <p>O histórico de análises desta variedade está disponível para usuários autenticados.</p>
+            <p>Entre com sua conta para ver o histórico de análises desta variedade.</p>
             <Link to="/login" state={{ from: `/uvas/${variety.id}` }} className="btn btn-primary">
               Entrar
             </Link>

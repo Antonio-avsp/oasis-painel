@@ -4,6 +4,7 @@ import { ArrowRight, MapPinOff } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet';
 import { Link } from 'react-router-dom';
+import { SENSOR_STATUS_LABEL } from '../../data/labels';
 import type { Sensor } from '../../data/types';
 import { VARIETY_BY_ID } from '../../data/varieties';
 import { formatDateTime, formatPct, formatRelative } from '../../lib/format';
@@ -70,7 +71,7 @@ export function SensorMap({ sensors, selectedId, onSelect, height = 420 }: Senso
     return (
       <div className="map-empty" style={{ minHeight: Math.min(height, 260) }}>
         <EmptyState icon={<MapPinOff aria-hidden="true" />} title={sensors.length ? 'Nenhum sensor com coordenadas' : 'Nenhum sensor cadastrado'}>
-          {sensors.length ? 'Informe latitude e longitude no cadastro dos sensores para exibi-los no mapa.' : 'Cadastre os sensores para acompanhar sua localização.'}
+          {sensors.length ? 'Informe a localização (latitude e longitude) no cadastro do sensor para vê-lo no mapa.' : 'Cadastre os sensores para acompanhar sua localização.'}
         </EmptyState>
       </div>
     );
@@ -101,7 +102,7 @@ export function SensorMap({ sensors, selectedId, onSelect, height = 420 }: Senso
                     <dd>{s.lastReadingAt ? formatDateTime(s.lastReadingAt) : 'nenhuma'}</dd>
                     <dt>% Boa</dt>
                     <dd>{formatPct(s.qualityRatio)}</dd>
-                    <dt>Comunicação</dt>
+                    <dt>Último sinal</dt>
                     <dd>{formatRelative(s.lastCommunication)}</dd>
                   </dl>
                   <p className="popup-reason">{s.statusReason}</p>
@@ -131,7 +132,7 @@ export function SensorMap({ sensors, selectedId, onSelect, height = 420 }: Senso
               <span className={`map-marker map-marker--${st} mini`}>
                 <span className="map-marker-dot" />
               </span>
-              {{ online: 'Online', atencao: 'Atenção', offline: 'Offline', inativo: 'Inativo' }[st]}
+              {SENSOR_STATUS_LABEL[st]}
             </span>
           ))}
         </div>

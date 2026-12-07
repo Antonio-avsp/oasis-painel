@@ -31,8 +31,8 @@ import { SectionHead } from '../ui/SectionHead';
 /* ------------------------------------------------------------------ apresentação */
 const OFFER = [
   { icon: MessagesSquare, title: 'Conteúdo da Embrapa', text: 'Perguntas e respostas sobre o cultivo da uva.' },
-  { icon: Radio, title: 'Dados dos sensores', text: 'Leituras publicadas pelos dispositivos do campo.' },
-  { icon: Camera, title: 'Análise de fotos', text: 'Regiões do cacho marcadas e explicadas.' },
+  { icon: Radio, title: 'Dados do campo', text: 'Temperatura e umidade medidas no vinhedo.' },
+  { icon: Camera, title: 'Análise de fotos', text: 'Envie a foto de um cacho e veja o resultado.' },
 ];
 
 export function HomeHero() {
@@ -48,8 +48,8 @@ export function HomeHero() {
             Do vinhedo à informação, <em>em linguagem simples.</em>
           </h1>
           <p className="hero-sub">
-            A OASIS reúne conteúdo técnico sobre o cultivo da uva, dados enviados por sensores instalados no campo e uma ferramenta que analisa fotos de cachos — para que
-            estudantes, produtores e visitantes entendam melhor o que acontece no vinhedo.
+            A OASIS reúne informações sobre o cultivo da uva, medições feitas no campo e uma ferramenta que analisa fotos de cachos. Assim, estudantes, produtores e
+            visitantes entendem melhor o que acontece no vinhedo.
           </p>
           <div className="hero-ctas">
             <Link to="/uvas" className="btn btn-lg btn-light">
@@ -61,7 +61,7 @@ export function HomeHero() {
           </div>
           {o && (
             <p className="home-hero-numbers">
-              Na plataforma: {formatNumber(o.analyses30d)} análises nos últimos 30 dias · {o.sensorsOnline} de {o.sensorsTotal} sensores comunicando
+              Na plataforma: {formatNumber(o.analyses30d)} análises nos últimos 30 dias · {o.sensorsOnline} de {o.sensorsTotal} sensores funcionando
               {o.lastAnalysisAt ? ` · última análise ${formatRelative(o.lastAnalysisAt)}` : ''}
             </p>
           )}
@@ -93,11 +93,11 @@ export function HomeHero() {
 const FEATURES = [
   {
     icon: BookOpen,
-    title: 'Conhecimento técnico confiável',
-    text: 'Perguntas e respostas elaboradas por pesquisadores da Embrapa e épocas de plantio indicadas pelo Zoneamento Agrícola de Risco Climático.',
+    title: 'Informação confiável',
+    text: 'Perguntas e respostas de pesquisadores da Embrapa e as épocas de plantio com menor risco para cada município.',
   },
-  { icon: Activity, title: 'Dados do campo', text: 'Leituras que os sensores do vinhedo publicam na plataforma ThingSpeak, com gráficos e o horário da última atualização.' },
-  { icon: ScanSearch, title: 'Análise de fotos', text: 'Envie a foto de um cacho e veja as regiões identificadas, a classificação e as observações geradas pelo sistema.' },
+  { icon: Activity, title: 'Dados do campo', text: 'Temperatura e umidade medidas pelos sensores do vinhedo, com gráficos e o horário da última medição.' },
+  { icon: ScanSearch, title: 'Análise de fotos', text: 'Envie a foto de um cacho e veja os cachos encontrados, a qualidade e as observações sobre a uva.' },
 ];
 
 export function ProjectIntro() {
@@ -106,7 +106,7 @@ export function ProjectIntro() {
       <div className="container">
         <SectionHead
           eyebrow="O projeto"
-          title="Tecnologia a serviço de quem cultiva — e de quem quer aprender."
+          title="Tecnologia a serviço de quem cultiva e de quem quer aprender."
           text="A OASIS é uma plataforma acadêmica desenvolvida no Projeto Integrador “Inteligência de Dados no Vale do São Francisco”. Ela foi pensada para tornar mais fácil acompanhar o vinhedo e consultar informação confiável sobre a uva."
         />
         <div className="feature-list">
@@ -137,7 +137,7 @@ const PHENOLOGY = [
   { title: 'Brotação', text: 'As gemas se abrem e surgem os ramos e as primeiras folhas.' },
   { title: 'Floração', text: 'Os cachos de flores se abrem; as flores fecundadas darão origem às bagas.' },
   { title: 'Formação das bagas', text: 'As bagas crescem, ainda verdes e firmes.' },
-  { title: 'Pintor (véraison)', text: 'As bagas amolecem, mudam de cor e passam a acumular açúcar.' },
+  { title: 'Mudança de cor (pintor)', text: 'As bagas amolecem, mudam de cor e passam a acumular açúcar.' },
   { title: 'Maturação e colheita', text: 'Açúcar, acidez e cor chegam ao ponto desejado para cada uso.' },
 ];
 
@@ -225,10 +225,10 @@ export function LearnGrapes() {
 
 /* ------------------------------------------------------------------ como usar */
 const STEPS = [
-  { icon: Grape, title: 'Consulte as uvas', text: 'Pesquise perguntas e respostas da Embrapa, veja as épocas de plantio indicadas para municípios do Vale e conheça as variedades acompanhadas.', to: '/uvas', login: false },
-  { icon: Activity, title: 'Acompanhe o monitoramento', text: 'Veja as leituras mais recentes dos sensores, a hora da última atualização e a evolução de cada medida em gráficos.', to: '/monitoramento', login: true },
-  { icon: Camera, title: 'Envie uma foto', text: 'Em Análises, escolha a foto de um cacho, confira a prévia e envie. O sistema marca as regiões identificadas e explica o resultado.', to: '/analises', login: true },
-  { icon: ClipboardList, title: 'Consulte os resultados', text: 'No histórico e na classificação, compare as análises ao longo do tempo, filtre por talhão e exporte os dados.', to: '/historico', login: true },
+  { icon: Grape, title: 'Consulte as uvas', text: 'Pesquise perguntas e respostas da Embrapa, veja as melhores épocas de plantio no Vale e conheça as variedades.', to: '/uvas', login: false },
+  { icon: Activity, title: 'Acompanhe o monitoramento', text: 'Veja a temperatura e a umidade mais recentes do campo e a evolução de cada medida em gráficos.', to: '/monitoramento', login: true },
+  { icon: Camera, title: 'Envie uma foto', text: 'Em Análises, escolha ou tire a foto de um cacho e envie. O sistema marca os cachos encontrados e explica o resultado.', to: '/analises', login: true },
+  { icon: ClipboardList, title: 'Consulte os resultados', text: 'No histórico e na classificação, compare as análises ao longo do tempo, filtre por talhão e baixe os dados.', to: '/historico', login: true },
 ];
 
 export function HowToUse() {
@@ -252,8 +252,7 @@ export function HowToUse() {
           ))}
         </ol>
         <p className="muted small how-note">
-          <Users size={15} aria-hidden="true" /> As contas de acesso são criadas pelo administrador do projeto. A aba Uvas, esta página e a documentação técnica são abertas a
-          todos.
+          <Users size={15} aria-hidden="true" /> As contas de acesso são criadas pelo administrador. A aba Uvas, esta página e a página Sobre são abertas a todos.
         </p>
       </div>
     </section>
@@ -262,8 +261,8 @@ export function HowToUse() {
 
 /* ------------------------------------------------------------------ benefícios */
 const BENEFITS = [
-  { icon: BookOpen, title: 'Informação confiável em um só lugar', text: 'Conteúdo técnico da Embrapa reunido aos dados do próprio vinhedo, sem precisar procurar em vários sites.' },
-  { icon: Radio, title: 'Acompanhamento à distância', text: 'As leituras dos sensores podem ser consultadas a qualquer momento, com a hora exata da última atualização.' },
+  { icon: BookOpen, title: 'Informação confiável em um só lugar', text: 'Orientações da Embrapa reunidas aos dados do próprio vinhedo, sem precisar procurar em vários sites.' },
+  { icon: Radio, title: 'Acompanhamento à distância', text: 'As medições do campo podem ser consultadas a qualquer momento, com a hora exata da última atualização.' },
   { icon: History, title: 'Registro organizado', text: 'Cada análise de foto fica guardada com data, talhão e resultado, o que facilita comparar a evolução ao longo da safra.' },
   { icon: Sprout, title: 'Apoio à conversa com o técnico', text: 'Imagens, leituras e histórico ajudam a decidir o que observar em campo e a dialogar com o responsável técnico.' },
 ];
@@ -272,7 +271,7 @@ export function Benefits() {
   return (
     <section className="section section-rose" id="beneficios">
       <div className="container">
-        <SectionHead eyebrow="Por que usar" title="O que a tecnologia pode oferecer — e o que ela não substitui." />
+        <SectionHead eyebrow="Por que usar" title="O que a plataforma oferece e o que ela não substitui." />
         <div className="benefit-grid">
           {BENEFITS.map((b, i) => (
             <Reveal key={b.title} delay={i * 70} className="benefit">
@@ -287,8 +286,8 @@ export function Benefits() {
         <Reveal className="notice" style={{ marginTop: 28 }}>
           <Info />
           <span>
-            A OASIS é uma <strong>ferramenta de apoio</strong>. As análises de imagem são computacionais: não substituem a avaliação de um engenheiro agrônomo ou responsável
-            técnico e não garantem ganhos de produção.
+            A OASIS é uma <strong>ferramenta de apoio</strong>. As análises de fotos são feitas automaticamente e não substituem a avaliação de um engenheiro agrônomo. Elas
+            também não garantem ganhos de produção.
           </span>
         </Reveal>
       </div>
@@ -301,13 +300,13 @@ export function Shortcuts() {
   const { user } = useAuth();
   const items = [
     { to: '/uvas', icon: Grape, title: 'Uvas', text: 'Perguntas e respostas da Embrapa, épocas de plantio e variedades.', login: false },
-    { to: '/monitoramento', icon: Activity, title: 'Monitoramento', text: 'Leituras dos sensores do campo, com gráficos e atualização automática.', login: true },
-    { to: '/analises', icon: BarChart3, title: 'Análise de imagem', text: 'Envio de fotos de cachos e painel com os resultados.', login: true },
-    { to: '/historico', icon: History, title: 'Histórico', text: 'Todas as análises, com filtros e exportação.', login: true },
+    { to: '/monitoramento', icon: Activity, title: 'Monitoramento', text: 'Temperatura e umidade do campo, com gráficos que se atualizam sozinhos.', login: true },
+    { to: '/analises', icon: BarChart3, title: 'Análise de fotos', text: 'Envie fotos de cachos e veja os resultados.', login: true },
+    { to: '/historico', icon: History, title: 'Histórico', text: 'Todas as análises, com filtros e download dos dados.', login: true },
     user
-      ? { to: '/dashboard', icon: LayoutDashboard, title: 'Dashboard', text: 'Visão geral de sensores, análises e alertas.', login: true }
+      ? { to: '/dashboard', icon: LayoutDashboard, title: 'Visão geral', text: 'Resumo dos sensores, das análises e dos alertas.', login: true }
       : { to: '/login', icon: Lock, title: 'Entrar', text: 'Acesse as áreas da plataforma com sua conta.', login: false },
-    { to: '/sobre', icon: FileText, title: 'Sobre (documentação técnica)', text: 'Arquitetura, integrações, tecnologias e limitações.', login: false },
+    { to: '/sobre', icon: FileText, title: 'Sobre', text: 'O que a plataforma faz, de onde vêm as informações e a equipe.', login: false },
   ];
   return (
     <section className="section" id="explorar">

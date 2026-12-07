@@ -48,12 +48,12 @@ export default function Account() {
             <dd>{user.email}</dd>
             <dt>Perfil</dt>
             <dd>
-              {ROLE_LABEL[user.role]} — {ROLE_DESCRIPTION[user.role]}
+              {ROLE_LABEL[user.role]}. {ROLE_DESCRIPTION[user.role]}
             </dd>
-            <dt>Organização</dt>
-            <dd>{user.organizationName ?? 'Plataforma (todas as organizações)'}</dd>
+            <dt>Empresa</dt>
+            <dd>{user.organizationName ?? 'Todas as empresas'}</dd>
             <dt>Último acesso</dt>
-            <dd>{user.lastLoginAt ? formatDateTime(user.lastLoginAt) : '—'}</dd>
+            <dd>{user.lastLoginAt ? formatDateTime(user.lastLoginAt) : '-'}</dd>
           </dl>
           <p className="muted small">Nome e perfil são alterados por um administrador.</p>
         </section>

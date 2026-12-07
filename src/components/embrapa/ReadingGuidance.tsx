@@ -23,24 +23,24 @@ export function ReadingGuidancePanel({ reading }: { reading: Reading }) {
     <section className="card" aria-busy={guidance.isFetching}>
       <div className="card-head card-pad" style={{ marginBottom: 0 }}>
         <div>
-          <h3 className="card-title">Orientações da Embrapa para esta leitura</h3>
-          <p className="card-sub">Anomalias apontadas pelo modelo ({reading.modelVersion}) consultadas no livro sobre uva da Coleção 500 Perguntas 500 Respostas.</p>
+          <h3 className="card-title">Orientações da Embrapa para esta análise</h3>
+          <p className="card-sub">O que a Embrapa recomenda para os problemas encontrados na foto, segundo o livro 500 Perguntas 500 Respostas sobre uva.</p>
         </div>
       </div>
       {!configured ? (
         <div className="card-pad">
           <p className="muted">
-            A consulta à Embrapa ainda não está configurada no servidor, por isso nenhuma orientação é exibida.{' '}
-            <Link to="/sobre#embrapa">Como a integração funciona</Link>
+            As orientações da Embrapa ainda não estão disponíveis.{' '}
+            <Link to="/sobre#embrapa">Saiba mais</Link>
           </p>
         </div>
       ) : guidance.isPending ? (
-        <LoadingBlock height={200} label="Consultando a Embrapa…" />
+        <LoadingBlock height={200} label="Buscando as orientações da Embrapa…" />
       ) : guidance.isError ? (
         <ErrorState error={guidance.error} onRetry={() => void guidance.refetch()} />
       ) : guidance.data.anomalies.length === 0 ? (
-        <EmptyState icon={<ShieldCheck aria-hidden="true" />} title="Sem anomalias para consultar">
-          {guidance.data.detail ?? 'As detecções desta leitura ficaram abaixo da confiança mínima.'}
+        <EmptyState icon={<ShieldCheck aria-hidden="true" />} title="Nenhum problema para consultar">
+          {guidance.data.detail ?? 'Nenhum problema foi apontado com segurança nesta foto.'}
         </EmptyState>
       ) : (
         <>
@@ -69,7 +69,7 @@ export function ReadingGuidancePanel({ reading }: { reading: Reading }) {
             </div>
           ))}
           <div className="card-pad">
-            <SourceNote source={guidance.data.source} fetchedAt={guidance.data.fetchedAt} extra="a detecção automática não substitui a avaliação de um responsável técnico" />
+            <SourceNote source={guidance.data.source} fetchedAt={guidance.data.fetchedAt} extra="a análise automática não substitui a avaliação de um engenheiro agrônomo" />
           </div>
         </>
       )}

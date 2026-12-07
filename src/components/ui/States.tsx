@@ -29,7 +29,7 @@ export function ErrorState({ error, onRetry, compact = false }: { error: unknown
   return (
     <div className={`state state-error ${compact ? 'compact' : ''}`} role="alert">
       <Icon aria-hidden="true" />
-      <strong>{network ? 'Sem conexão com a API' : forbidden ? 'Acesso negado' : 'Não foi possível carregar'}</strong>
+      <strong>{network ? 'Sem conexão com o servidor' : forbidden ? 'Acesso negado' : 'Não foi possível carregar'}</strong>
       <span>{errorMessage(error)}</span>
       {onRetry && !forbidden && (
         <button className="btn btn-secondary btn-sm" onClick={onRetry}>

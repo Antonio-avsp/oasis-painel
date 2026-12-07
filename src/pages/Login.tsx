@@ -65,7 +65,7 @@ export default function Login() {
         <div className="login-aside">
           <span className="eyebrow">Plataforma OASIS</span>
           <h1 className="display">Do campo aos dados.</h1>
-          <p>Sensores, imagens analisadas e indicadores de qualidade das uvas em um só lugar.</p>
+          <p>Medições do campo, análise de fotos e a qualidade das uvas em um só lugar.</p>
           <ul className="login-perks">
             <li>
               <ShieldCheck /> Perfis: Administrador, Exportadora e Operador, cada um só com os dados da própria organização
@@ -83,10 +83,7 @@ export default function Login() {
               <div>
                 <h2>Esqueceu a senha?</h2>
                 <p className="muted small" style={{ marginTop: 6 }}>
-                  Por segurança, a redefinição é feita por um administrador da OASIS em <strong>Administração → Usuários</strong>, que define uma senha provisória para você trocar em <strong>Minha conta</strong>.
-                </p>
-                <p className="muted small" style={{ marginTop: 10 }}>
-                  Se você é o único administrador, redefina pelo servidor da API: <code>python -m app.cli reset-password --email seu@email</code>
+                  Por segurança, peça a um administrador da OASIS uma senha provisória. Depois de entrar, troque a senha em <strong>Minha conta</strong>.
                 </p>
               </div>
               <button type="button" className="btn btn-secondary" onClick={() => setMode('login')}>

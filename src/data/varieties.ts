@@ -102,7 +102,7 @@ export const VARIETIES: Variety[] = [
     maturationCycle: 'Média',
     origin: 'Douro e Dão, Portugal',
     description:
-      'Emblemática casta portuguesa, conhecida pela intensidade aromática — com notas florais de violeta — e pela cor profunda. Tem sido cultivada com sucesso em regiões de clima quente.',
+      'Emblemática casta portuguesa, conhecida pela intensidade aromática, com notas florais de violeta, e pela cor profunda. Tem sido cultivada com sucesso em regiões de clima quente.',
     characteristics: [
       'Cachos pequenos, cônicos e soltos',
       'Bagas pequenas e arredondadas',
@@ -135,7 +135,7 @@ export const VARIETIES: Variety[] = [
     characteristics: [
       'Cachos médios, compactos e cônicos',
       'Bagas médias e ovaladas',
-      'Casca fina — mais sensível a podridões',
+      'Casca fina, mais sensível a podridões',
       'Boa acidez natural',
     ],
     visualTraits: [
@@ -147,7 +147,7 @@ export const VARIETIES: Variety[] = [
     criteria: {
       boa: 'Bagas verde-amareladas translúcidas, íntegras e de tamanho regular.',
       atencao: 'Bagas muito verdes junto a maduras, manchas de queimadura solar ou compactação excessiva.',
-      critica: 'Bagas acastanhadas, rachadas ou com mofo acinzentado — padrão compatível com podridão.',
+      critica: 'Bagas acastanhadas, rachadas ou com mofo acinzentado, um padrão compatível com podridão.',
     },
     chartColor: '#6b4fc8',
   },
@@ -160,7 +160,7 @@ export const VARIETIES: Variety[] = [
     maturationCycle: 'Precoce',
     origin: 'Piemonte, Itália',
     description:
-      'Casta aromática de uvas brancas, base dos espumantes moscatéis — produto em que o Vale do São Francisco é referência nacional. Aromas florais e de frutas tropicais.',
+      'Casta aromática de uvas brancas, base dos espumantes moscatéis, produto em que o Vale do São Francisco é referência nacional. Aromas florais e de frutas tropicais.',
     characteristics: [
       'Cachos médios e cilíndricos',
       'Bagas médias e esféricas',

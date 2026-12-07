@@ -1,4 +1,4 @@
-import { Activity, CircleAlert, Clock, ExternalLink, MapPin, RefreshCw, Rss } from 'lucide-react';
+import { Activity, CircleAlert, Clock, MapPin, RefreshCw, Rss } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ChartCard } from '../components/charts/ChartCard';
@@ -12,59 +12,51 @@ import type { ThingSpeakFeed, ThingSpeakField, ThingSpeakPeriod } from '../data/
 import { useThingSpeak } from '../hooks/queries';
 import { formatDate, formatDateTime, formatNumber, formatRelative, formatTime } from '../lib/format';
 import { chartableFields, fieldSeries, formatFieldValue, hoursSince, SERIES_COLORS, spansMultipleDays, timeLabel } from '../lib/thingspeak';
-import { channelUrl, PERIOD_OPTIONS } from '../services/thingspeak';
+import { PERIOD_OPTIONS } from '../services/thingspeak';
 
 const POSITION_SOURCE = {
-  registro: 'Enviada pelo dispositivo a cada registro',
-  campos: 'Enviada pelo dispositivo nos campos Latitude/Longitude',
-  canal: 'Posição fixa informada nas configurações do canal',
+  registro: 'Enviada pelo sensor a cada medição',
+  campos: 'Enviada pelo sensor junto com as medições',
+  canal: 'Posição fixa cadastrada',
 } as const;
 
 function NotConfigured({ admin }: { admin: boolean }) {
   return (
     <IntegrationPending
-      title="O monitoramento pelo ThingSpeak ainda não foi configurado"
+      title="O monitoramento ainda não está disponível"
       action={
-        <Link to="/sobre#thingspeak" className="btn btn-secondary btn-sm">
-          Como a integração funciona
+        <Link to="/sobre#monitoramento" className="btn btn-secondary btn-sm">
+          Como o monitoramento funciona
         </Link>
       }
     >
       {admin ? (
-        <>
-          <p>
-            Defina nas variáveis de ambiente da API (no Render: serviço <em>oasis-api</em> → Environment; no computador: arquivo <code>.env</code>) o{' '}
-            <strong>THINGSPEAK_CHANNEL_ID</strong> do canal e, se ele for privado, a <strong>THINGSPEAK_READ_API_KEY</strong> (aba “API Keys” do canal). A API
-            precisa ser reiniciada para aplicar.
-          </p>
-          <p>As credenciais MQTT do dispositivo (client ID, usuário e senha) servem para publicar no canal e não dão acesso à leitura pela API REST.</p>
-        </>
+        <p>Os sensores do campo ainda não foram conectados à plataforma. Peça à equipe técnica para fazer a conexão; o passo a passo está na documentação do projeto.</p>
       ) : (
-        <p>Os dados dos sensores aparecerão aqui assim que um administrador configurar o canal do ThingSpeak no servidor.</p>
+        <p>As medições do campo aparecerão aqui assim que os sensores forem conectados pelo administrador.</p>
       )}
     </IntegrationPending>
   );
 }
 
 function FieldCard({ field, color }: { field: ThingSpeakField; color: string }) {
-  const value = field.numeric ? formatFieldValue(field.latest, field.unit) : (field.latestText ?? '—');
+  const value = field.numeric ? formatFieldValue(field.latest, field.unit) : (field.latestText ?? '-');
   return (
     <article className="card field-card" style={{ ['--series' as string]: color }}>
       <header>
-        <span className="field-card-key mono">{field.key}</span>
         <h3>{field.name}</h3>
       </header>
       <strong className={`field-card-value ${field.numeric ? '' : 'is-text'}`}>{value}</strong>
       <dl>
         <div>
-          <dt>Última leitura</dt>
+          <dt>Última medição</dt>
           <dd>{field.latestAt ? formatRelative(field.latestAt) : 'sem dados'}</dd>
         </div>
         {field.numeric && field.count > 0 && (
           <div>
-            <dt>Mín. – máx.</dt>
+            <dt>Mínima e máxima</dt>
             <dd>
-              {formatFieldValue(field.min, field.unit)} – {formatFieldValue(field.max, field.unit)}
+              {formatFieldValue(field.min, field.unit)} a {formatFieldValue(field.max, field.unit)}
             </dd>
           </div>
         )}
@@ -101,10 +93,9 @@ function ChannelView({ feed, period, onPeriod, updatedAt, fetching }: { feed: Th
             <Rss aria-hidden="true" />
           </span>
           <div>
-            <h2>{ch.name ?? `Canal ${ch.id}`}</h2>
+            <h2>{ch.name ?? 'Sensores do campo'}</h2>
             <p className="muted">
-              Canal {ch.id}
-              {feed.lastEntryAt ? ` · última leitura ${formatRelative(feed.lastEntryAt)} (${formatDateTime(feed.lastEntryAt)})` : ' · sem leituras no período'}
+              {feed.lastEntryAt ? `Última medição ${formatRelative(feed.lastEntryAt)} (${formatDateTime(feed.lastEntryAt)})` : 'Sem medições no período'}
             </p>
           </div>
         </div>
@@ -118,7 +109,7 @@ function ChannelView({ feed, period, onPeriod, updatedAt, fetching }: { feed: Th
           </div>
           <span className="monitor-refresh" aria-live="polite">
             <RefreshCw className={fetching ? 'spin' : ''} aria-hidden="true" />
-            {fetching ? 'Atualizando…' : `Atualizado às ${formatTime(new Date(updatedAt))} · próxima em ${next}s`}
+            {fetching ? 'Atualizando…' : `Atualizado às ${formatTime(new Date(updatedAt))} · próxima em ${next} s`}
           </span>
         </div>
       </section>
@@ -127,20 +118,20 @@ function ChannelView({ feed, period, onPeriod, updatedAt, fetching }: { feed: Th
         <div className="notice notice-warn" role="alert">
           <CircleAlert />
           <span>
-            Exibindo a última resposta válida, obtida em {feed.fetchedAt ? formatDateTime(feed.fetchedAt) : '—'}. {feed.warning}
+            Não foi possível atualizar agora. Mostrando os dados obtidos em {feed.fetchedAt ? formatDateTime(feed.fetchedAt) : '-'}.
           </span>
         </div>
       )}
       {age !== null && age > 24 && (
         <div className="notice notice-warn">
           <Clock />
-          <span>O canal não recebe novos registros desde {formatDate(feed.lastEntryAt!)}. Verifique se o dispositivo está ligado e conectado.</span>
+          <span>Os sensores não enviam medições novas desde {formatDate(feed.lastEntryAt!)}. Verifique se o equipamento está ligado e conectado.</span>
         </div>
       )}
 
       {feed.fields.length === 0 ? (
         <section className="card">
-          <EmptyState title="O canal não tem campos configurados">Nenhum campo (field1 a field8) foi nomeado nas configurações do canal no ThingSpeak.</EmptyState>
+          <EmptyState title="Nenhuma medição configurada">Os sensores ainda não informam o que medem. Peça ao administrador para revisar a configuração.</EmptyState>
         </section>
       ) : (
         <>
@@ -152,8 +143,8 @@ function ChannelView({ feed, period, onPeriod, updatedAt, fetching }: { feed: Th
 
           {feed.entries.length === 0 ? (
             <section className="card">
-              <EmptyState icon={<Activity aria-hidden="true" />} title="Nenhum registro neste período">
-                O canal existe, mas não recebeu dados no período escolhido. Tente um período maior.
+              <EmptyState icon={<Activity aria-hidden="true" />} title="Nenhuma medição neste período">
+                Os sensores não enviaram dados no período escolhido. Tente um período maior.
               </EmptyState>
             </section>
           ) : (
@@ -162,7 +153,7 @@ function ChannelView({ feed, period, onPeriod, updatedAt, fetching }: { feed: Th
                 <ChartCard
                   key={f.key}
                   title={f.name}
-                  subtitle={`${feed.aggregation ?? ''}${f.unit ? ` · ${f.unit}` : ''}`}
+                  subtitle={`${PERIOD_OPTIONS.find((o) => o.value === period)?.label ?? ''}${f.unit ? ` · ${f.unit}` : ''}`}
                   table={{ columns: ['Data e hora', f.unit ? `Valor (${f.unit})` : 'Valor'], rows: feed.entries.filter((e) => e.values[f.key] != null).map((e) => [formatDateTime(e.createdAt), e.values[f.key]!]) }}
                 >
                   <TimeSeriesChart labels={labels} data={fieldSeries(feed.entries, f.key)} label={f.name} color={colorOf(f.key)} unit={f.unit} />
@@ -172,13 +163,13 @@ function ChannelView({ feed, period, onPeriod, updatedAt, fetching }: { feed: Th
           )}
 
           {textFields.length > 0 && (
-            <p className="muted small">Campos de texto ({textFields.map((f) => f.name).join(', ')}) exibem apenas o último valor recebido.</p>
+            <p className="muted small">Para {textFields.map((f) => f.name).join(', ')}, aparece só o último valor recebido.</p>
           )}
         </>
       )}
 
       <section className="card card-pad">
-        <h3 className="card-title">Localização do dispositivo</h3>
+        <h3 className="card-title">Localização do sensor</h3>
         {feed.position ? (
           <>
             <p className="card-sub">
@@ -189,30 +180,27 @@ function ChannelView({ feed, period, onPeriod, updatedAt, fetching }: { feed: Th
             <DeviceMap position={feed.position} entries={feed.entries} />
           </>
         ) : (
-          <EmptyState icon={<MapPin aria-hidden="true" />} title="O canal não recebeu localização">
-            Para exibir a posição, o dispositivo deve enviar <code>lat</code> e <code>long</code> junto com os campos (ou campos chamados “Latitude” e “Longitude”), ou a posição
-            fixa deve ser informada nas configurações do canal.
+          <EmptyState icon={<MapPin aria-hidden="true" />} title="Localização não informada">
+            O sensor ainda não enviou a sua localização. Ela aparecerá aqui quando for informada.
           </EmptyState>
         )}
       </section>
 
       <section className="card card-pad channel-info">
-        <h3 className="card-title">Sobre o canal</h3>
+        <h3 className="card-title">Sobre as medições</h3>
         {ch.description && <p>{ch.description}</p>}
         <dl className="kv">
-          <dt>Identificador</dt>
-          <dd className="mono">{ch.id}</dd>
-          <dt>Registros no período</dt>
+          <dt>Medições no período</dt>
           <dd>{formatNumber(feed.entries.length)}</dd>
           {ch.lastEntryId !== null && (
             <>
-              <dt>Total de entradas no canal</dt>
+              <dt>Total de medições</dt>
               <dd>{formatNumber(ch.lastEntryId)}</dd>
             </>
           )}
           {ch.createdAt && (
             <>
-              <dt>Criado em</dt>
+              <dt>Início das medições</dt>
               <dd>{formatDate(ch.createdAt)}</dd>
             </>
           )}
@@ -225,14 +213,7 @@ function ChannelView({ feed, period, onPeriod, updatedAt, fetching }: { feed: Th
             </>
           )}
         </dl>
-        <a className="link" href={channelUrl(ch.id)} target="_blank" rel="noopener noreferrer">
-          Abrir o canal no ThingSpeak <ExternalLink />
-        </a>
-        <SourceNote
-          source="ThingSpeak (MathWorks), API REST de leitura"
-          fetchedAt={feed.fetchedAt}
-          extra={`atualização automática a cada ${feed.refreshSeconds} s; os valores não são gravados na OASIS`}
-        />
+        <SourceNote source="Sensores do campo" fetchedAt={feed.fetchedAt} extra={`atualização automática a cada ${feed.refreshSeconds} segundos`} />
       </section>
     </>
   );
@@ -254,9 +235,9 @@ export default function Monitoring() {
   return (
     <div className="page">
       <PageHeader
-        eyebrow="IoT · ThingSpeak"
+        eyebrow="Campo"
         title="Monitoramento"
-        description="Leituras que os dispositivos publicam no canal do ThingSpeak configurado para o projeto, atualizadas automaticamente."
+        description="Temperatura e umidade medidas pelos sensores do vinhedo. A página se atualiza sozinha."
         actions={
           data?.configured && (
             <button className="btn btn-secondary" onClick={() => void feed.refetch()} disabled={feed.isFetching}>
@@ -267,7 +248,7 @@ export default function Monitoring() {
       />
       {feed.isPending ? (
         <section className="card">
-          <LoadingBlock height={320} label="Consultando o ThingSpeak…" />
+          <LoadingBlock height={320} label="Buscando as medições…" />
         </section>
       ) : feed.isError ? (
         <section className="card">

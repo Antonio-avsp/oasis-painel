@@ -5,7 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { ANOMALY_LABEL, MATURATION_LABEL, MATURATION_ORDER, SEVERE_ANOMALIES } from '../../data/labels';
 import type { Reading } from '../../data/types';
 import { VARIETY_BY_ID } from '../../data/varieties';
-import { analysisKind, CONFIDENCE_LABEL, detectionSource } from '../../lib/analysis';
+import { ANALYSIS_LABEL, analysisKind, CONFIDENCE_LABEL, detectionSource } from '../../lib/analysis';
 import { formatDate, formatTime } from '../../lib/format';
 import { ReadingImage } from '../reading/ReadingImage';
 import { ClassificationBadge, QualityBadge, SourceBadge } from '../ui/Badges';
@@ -13,7 +13,7 @@ import { ConfidenceBar } from '../ui/ConfidenceBar';
 import { PredictedVariety } from './PredictedVariety';
 import { YoloResult } from './YoloResult';
 
-export const DISCLAIMER = 'Esta classificação é baseada na análise computacional da imagem e não substitui a avaliação agronômica profissional.';
+export const DISCLAIMER = 'Este resultado é uma análise automática da foto e não substitui a avaliação de um engenheiro agrônomo.';
 
 /** `infoOnly`: só os dados da leitura (quando a imagem já é exibida ao lado, como no resultado do envio). */
 export function ReadingDetail({ reading, onNavigate, infoOnly = false }: { reading: Reading; onNavigate?: () => void; infoOnly?: boolean }) {
@@ -35,7 +35,7 @@ export function ReadingDetail({ reading, onNavigate, infoOnly = false }: { readi
           {hasImage && reading.detections.length > 0 && (
             <button className="btn btn-sm btn-secondary reading-toggle" onClick={() => setBoxes((b) => !b)}>
               {boxes ? <EyeOff /> : <Eye />}
-              {boxes ? 'Ocultar detecções' : 'Mostrar detecções'}
+              {boxes ? 'Ocultar marcações' : 'Mostrar marcações'}
             </button>
           )}
         </div>
@@ -44,7 +44,7 @@ export function ReadingDetail({ reading, onNavigate, infoOnly = false }: { readi
             <ScanSearch size={15} aria-hidden="true" /> Detecções ({reading.detections.length})
           </div>
           {reading.detections.length === 0 ? (
-            <p className="muted small">{reading.source === 'importacao' ? 'Registro importado: as caixas de detecção não fazem parte do arquivo.' : 'Nenhuma região identificada na imagem.'}</p>
+            <p className="muted small">{reading.source === 'importacao' ? 'Resultado importado de planilha, sem marcações na foto.' : 'Nenhum cacho foi encontrado na foto.'}</p>
           ) : (
             <ul>
               {reading.detections.map((d, i) => (
@@ -80,7 +80,7 @@ export function ReadingDetail({ reading, onNavigate, infoOnly = false }: { readi
           )}
           {plotVariety && !reading.predictedVariety && (
             <p className="field-hint reading-title-hint">
-              Variedade cadastrada no sensor do talhão — não identificada pela foto.
+              Variedade cadastrada para o talhão, não identificada pela foto.
             </p>
           )}
         </div>
@@ -91,17 +91,12 @@ export function ReadingDetail({ reading, onNavigate, infoOnly = false }: { readi
           <div className="field-label">{CONFIDENCE_LABEL[kind]}</div>
           <ConfidenceBar value={reading.confidence} large />
           {kind === 'color' && (
-            <p className="field-hint">
-              Calculado pela proporção de pixels com cor de baga na região do cacho; não é a probabilidade de um modelo treinado. A variedade é a cadastrada no talhão do sensor.
-            </p>
+            <p className="field-hint">Indica quanto da área do cacho tem cor de baga. A variedade é a cadastrada para o talhão.</p>
           )}
           {kind === 'cluster' && (
             <p className="field-hint">
-              <strong>Previsão do modelo:</strong> confiança estimada pelo YOLO de que a caixa principal contém um cacho de uva.{' '}
-              {reading.predictedVariety
-                ? 'A variedade pela foto vem do modelo de variedades (acima); a da leitura continua sendo a do talhão.'
-                : 'A variedade é a cadastrada no talhão (sem previsão de variedade para esta foto).'}{' '}
-              As anomalias vêm da análise de cor feita dentro de cada cacho detectado.
+              Mostra o quanto o sistema tem certeza de que encontrou um cacho de uva. A variedade registrada é a cadastrada para o talhão, e os problemas apontados vêm da
+              cor das bagas.
             </p>
           )}
         </div>
@@ -175,16 +170,16 @@ export function ReadingDetail({ reading, onNavigate, infoOnly = false }: { readi
           {reading.source !== 'importacao' && (
             <div>
               <span>
-                <Timer /> Processamento
+                <Timer /> Tempo de análise
               </span>
-              <strong>{reading.processingMs} ms</strong>
+              <strong>{reading.processingMs < 1000 ? 'menos de 1 segundo' : `${Math.round(reading.processingMs / 1000)} segundos`}</strong>
             </div>
           )}
           <div>
             <span>
-              <ScanSearch /> Análise
+              <ScanSearch /> Como foi feita
             </span>
-            <strong>{reading.modelVersion}</strong>
+            <strong>{ANALYSIS_LABEL[kind]}</strong>
           </div>
         </div>
 

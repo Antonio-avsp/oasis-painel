@@ -18,9 +18,9 @@ export function TokenReveal({ sensorId, token, onDone }: { sensorId: string; tok
       <div className="kpi-icon">
         <KeyRound />
       </div>
-      <h3>Token do dispositivo {sensorId}</h3>
+      <h3>Chave de acesso do sensor {sensorId}</h3>
       <p>
-        Copie e grave no firmware (<code>DEVICE_TOKEN</code> em <code>config.h</code>) ou no gateway de edge. <strong>Ele não será exibido novamente</strong> — se perder, gere um novo token na página do sensor.
+        Copie a chave e entregue a quem instala o equipamento. <strong>Ela não será exibida novamente.</strong> Se perder, gere uma nova chave na página do sensor.
       </p>
       <div className="token-box">
         <code>{token}</code>

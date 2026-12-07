@@ -15,7 +15,7 @@ describe('captura pela câmera', () => {
     expect(cameraErrorMessage(named('NotFoundError'))).toMatch(/Nenhuma câmera/);
     expect(cameraErrorMessage(named('NotReadableError'))).toMatch(/outro aplicativo/);
     expect(cameraErrorMessage(named('OverconstrainedError'))).toMatch(/frontal e a traseira/);
-    expect(cameraErrorMessage(named('SecurityError'))).toMatch(/HTTPS/);
+    expect(cameraErrorMessage(named('SecurityError'))).toMatch(/https/);
     expect(cameraErrorMessage(named('NotSupportedError'))).toMatch(/não permite usar a câmera/);
     expect(cameraErrorMessage('qualquer coisa')).toMatch(/Não foi possível abrir a câmera/);
   });

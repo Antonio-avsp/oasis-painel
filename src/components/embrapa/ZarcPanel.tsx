@@ -40,17 +40,14 @@ export function ZarcPanel() {
   if (!configured)
     return (
       <IntegrationPending
-        title="A consulta ao Zarc ainda não está disponível neste servidor"
+        title="As épocas de plantio ainda não estão disponíveis"
         action={
           <Link to="/sobre#embrapa" className="btn btn-secondary btn-sm">
-            Como a integração funciona
+            Saiba mais
           </Link>
         }
       >
-        <p>As janelas de plantio vêm da API Agritec v2, da plataforma AgroAPI da Embrapa, que exige credenciais de acesso configuradas no servidor.</p>
-        <p className="small">
-          Administradores: defina <code>EMBRAPA_CONSUMER_KEY</code> e <code>EMBRAPA_CONSUMER_SECRET</code> no arquivo <code>.env</code> da API e reinicie o serviço.
-        </p>
+        <p>Estas informações vêm da Embrapa e serão exibidas assim que o acesso for liberado pelo administrador.</p>
       </IntegrationPending>
     );
 
@@ -62,11 +59,11 @@ export function ZarcPanel() {
     <div className="stack">
       <section className="card card-pad zarc-intro">
         <p>
-          O <strong>Zoneamento Agrícola de Risco Climático (Zarc)</strong>, do Ministério da Agricultura e Pecuária, indica para cada município os períodos de plantio com menor
-          risco de perdas por eventos climáticos adversos, conforme o tipo de solo e o ciclo da cultura. Os riscos são publicados em três faixas: até 20%, 30% ou 40%.
+          Veja os melhores períodos para plantar uva em cada município, com menor risco de perdas causadas pelo clima. A indicação é do Ministério da Agricultura e muda
+          conforme o tipo de solo e o ciclo da planta.
         </p>
         <a className="link" href={EMBRAPA_LINKS.zarc} target="_blank" rel="noopener noreferrer">
-          Saiba mais sobre o Zarc <ExternalLink />
+          Saiba mais no site do Ministério <ExternalLink />
         </a>
       </section>
 
@@ -77,13 +74,13 @@ export function ZarcPanel() {
             <select id="zarc-muni" className="select" value={ibge ?? ''} onChange={(e) => setIbge(Number(e.target.value))}>
               {(municipalities.data ?? []).map((m) => (
                 <option key={m.ibgeCode} value={m.ibgeCode}>
-                  {m.name} – {m.uf}
+                  {m.name} ({m.uf})
                 </option>
               ))}
             </select>
           </div>
           <div className="field">
-            <label htmlFor="zarc-cultura">Cultura (dados do Agritec)</label>
+            <label htmlFor="zarc-cultura">Cultura</label>
             <select id="zarc-cultura" className="select" value={cultureId ?? ''} onChange={(e) => setCultureId(Number(e.target.value))} disabled={!cultures.data?.length}>
               {(cultures.data ?? []).map((c) => (
                 <option key={c.id} value={c.id}>
@@ -109,15 +106,15 @@ export function ZarcPanel() {
 
       <section className="card">
         {cultures.isPending ? (
-          <LoadingBlock height={220} label="Consultando as culturas do Agritec…" />
+          <LoadingBlock height={220} label="Buscando as culturas…" />
         ) : cultures.isError ? (
           <ErrorState error={cultures.error} onRetry={() => void cultures.refetch()} />
         ) : cultures.data.length === 0 ? (
-          <EmptyState icon={<CalendarRange aria-hidden="true" />} title="O Agritec não retornou culturas de uva">
-            A lista de culturas da API Agritec v2 não contém nenhuma cultura de uva no momento.
+          <EmptyState icon={<CalendarRange aria-hidden="true" />} title="Nenhuma cultura de uva disponível">
+            A Embrapa não informou culturas de uva no momento. Tente novamente mais tarde.
           </EmptyState>
         ) : zarc.isPending ? (
-          <LoadingBlock height={220} label="Consultando o Zarc…" />
+          <LoadingBlock height={220} label="Buscando as épocas de plantio…" />
         ) : zarc.isError ? (
           <ErrorState error={zarc.error} onRetry={() => void zarc.refetch()} />
         ) : windows.length === 0 ? (
@@ -148,13 +145,13 @@ export function ZarcPanel() {
                 <tbody>
                   {windows.map((w, i) => (
                     <tr key={i}>
-                      <td>{w.soil ?? '—'}</td>
-                      <td>{w.cycle ?? '—'}</td>
+                      <td>{w.soil ?? '-'}</td>
+                      <td>{w.cycle ?? '-'}</td>
                       <td className="nowrap">{formatWindow(w)}</td>
                       <td>
                         <MonthStrip months={monthsCovered(w)} risk={w.risk} />
                       </td>
-                      <td className="nowrap">{w.risk !== null ? `até ${w.risk}%` : '—'}</td>
+                      <td className="nowrap">{w.risk !== null ? `até ${w.risk}%` : '-'}</td>
                       <td className="nowrap">{formatHarvest(w)}</td>
                     </tr>
                   ))}
@@ -172,7 +169,7 @@ export function ZarcPanel() {
                 <span>
                   <i style={{ background: '#e07b39' }} /> até 40%
                 </span>
-                <span>Cada barra mostra os meses da janela de plantio (jan → dez).</span>
+                <span>Cada barra mostra os meses indicados para o plantio, de janeiro a dezembro.</span>
               </div>
               {Object.keys(data!.soils).length > 0 && (
                 <details>

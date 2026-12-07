@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Building2, ChevronLeft, ChevronRight, Database, HardDrive, KeyRound, Pencil, Plus, Radio, ScanSearch, ScrollText, Server, Settings2, ShieldCheck, Users } from 'lucide-react';
+import { Building2, ChevronLeft, ChevronRight, Database, HardDrive, Pencil, Plus, ScanSearch, ScrollText, Server, Settings2, ShieldCheck, Users } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { PageHeader } from '../components/layout/PageHeader';
@@ -12,7 +12,6 @@ import type { Role, User } from '../data/types';
 import { useAudit, useOrganizations, usePermissionMatrix, useSystemStatus, useUsers } from '../hooks/queries';
 import { formatDateTime, formatNumber, formatRelative } from '../lib/format';
 import { createOrganization, createUser, updateUser } from '../services/api';
-import { API_BASE } from '../services/http';
 
 const ROLES: Role[] = ['admin', 'gestor', 'operador'];
 const PASSWORD_RULE = 'Mínimo de 8 caracteres, com letras e números.';
@@ -75,7 +74,7 @@ function UserForm({ user, onDone }: { user?: User; onDone: () => void }) {
           <select id="u-role" className="select" value={role} onChange={(e) => setRole(e.target.value as Role)} disabled={self}>
             {ROLES.map((r) => (
               <option key={r} value={r}>
-                {ROLE_LABEL[r]} — {ROLE_DESCRIPTION[r]}
+                {ROLE_LABEL[r]}: {ROLE_DESCRIPTION[r]}
               </option>
             ))}
           </select>
@@ -83,16 +82,16 @@ function UserForm({ user, onDone }: { user?: User; onDone: () => void }) {
         </div>
         {role !== 'admin' && (
           <div className="field span-2">
-            <label htmlFor="u-org">Organização (exportadora)</label>
+            <label htmlFor="u-org">Empresa</label>
             <select id="u-org" className="select" value={organizationId ?? ''} onChange={(e) => setOrganizationId(Number(e.target.value) || null)}>
-              <option value="">Organização padrão</option>
+              <option value="">Empresa padrão</option>
               {orgs.data?.map((o) => (
                 <option key={o.id} value={o.id}>
                   {o.name}
                 </option>
               ))}
             </select>
-            <span className="field-hint">O usuário só alcança os dados desta organização (a API confere em todas as rotas).</span>
+            <span className="field-hint">O usuário verá apenas os dados desta empresa.</span>
           </div>
         )}
         <div className="field span-2">
@@ -142,7 +141,7 @@ function UsersTab() {
                 <th>Nome</th>
                 <th>E-mail</th>
                 <th>Perfil</th>
-                <th>Organização</th>
+                <th>Empresa</th>
                 <th>Situação</th>
                 <th>Último acesso</th>
                 <th>Criado em</th>
@@ -157,7 +156,7 @@ function UsersTab() {
                   </td>
                   <td data-label="E-mail">{u.email}</td>
                   <td data-label="Perfil">{ROLE_LABEL[u.role]}</td>
-                  <td data-label="Organização">{u.organizationName ?? <span className="muted">Plataforma</span>}</td>
+                  <td data-label="Empresa">{u.organizationName ?? <span className="muted">Todas</span>}</td>
                   <td data-label="Situação">
                     <span className={`badge ${u.isActive ? 'badge-boa' : 'badge-neutral'}`}>{u.isActive ? 'Ativo' : 'Desativado'}</span>
                   </td>
@@ -204,8 +203,8 @@ function OrganizationsTab() {
     <section className="card">
       <div className="card-head card-pad" style={{ marginBottom: 0 }}>
         <div>
-          <h3 className="card-title">Organizações (exportadoras)</h3>
-          <p className="card-sub">Cada exportadora só enxerga os próprios sensores, análises, dados climáticos e importações. O administrador vê todas.</p>
+          <h3 className="card-title">Empresas</h3>
+          <p className="card-sub">Cada empresa vê apenas os próprios sensores, análises, dados do clima e planilhas. O administrador vê todas.</p>
         </div>
       </div>
       <form
@@ -215,7 +214,7 @@ function OrganizationsTab() {
           if (name.trim().length >= 2) create.mutate();
         }}
       >
-        <input className="input" placeholder="Nome da exportadora" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} aria-label="Nome da exportadora" />
+        <input className="input" placeholder="Nome da empresa" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} aria-label="Nome da empresa" />
         <input className="input" placeholder="Cidade (opcional)" value={city} onChange={(e) => setCity(e.target.value)} maxLength={80} aria-label="Cidade" />
         <button className="btn btn-primary btn-sm" disabled={create.isPending || name.trim().length < 2}>
           <Plus /> Cadastrar
@@ -230,7 +229,7 @@ function OrganizationsTab() {
           <table className="table table-cards">
             <thead>
               <tr>
-                <th>Organização</th>
+                <th>Empresa</th>
                 <th>Cidade</th>
                 <th className="num">Usuários</th>
                 <th className="num">Sensores</th>
@@ -243,7 +242,7 @@ function OrganizationsTab() {
                   <td data-label="Organização">
                     <strong>{o.name}</strong>
                   </td>
-                  <td data-label="Cidade">{o.city ?? '—'}</td>
+                  <td data-label="Cidade">{o.city ?? '-'}</td>
                   <td data-label="Usuários" className="num">{o.users}</td>
                   <td data-label="Sensores" className="num">{o.sensors}</td>
                   <td data-label="Criada em">{formatDateTime(o.createdAt)}</td>
@@ -257,6 +256,10 @@ function OrganizationsTab() {
   );
 }
 
+const OPS: [string, string][] = [['R', 'ver'], ['C', 'criar'], ['U', 'editar'], ['D', 'excluir']];
+/** "CRUD" → "ver, criar, editar, excluir"; vazio → "sem acesso". */
+const opsText = (ops: string | undefined) => (ops ? OPS.filter(([k]) => ops.includes(k)).map(([, w]) => w).join(', ') : 'sem acesso');
+
 /** Matriz lida da API: é a mesma que as rotas aplicam (não uma cópia da documentação). */
 function PermissionsTab() {
   const matrix = usePermissionMatrix();
@@ -267,10 +270,9 @@ function PermissionsTab() {
     <section className="card">
       <div className="card-head card-pad" style={{ marginBottom: 0 }}>
         <div>
-          <h3 className="card-title">Perfis e permissões (RBAC)</h3>
+          <h3 className="card-title">Perfis e permissões</h3>
           <p className="card-sub">
-            Matriz aplicada pela API em todas as rotas. C = criar · R = consultar · U = atualizar · D = excluir · – = sem acesso. Toda tentativa negada aparece na
-            Auditoria como “Acesso negado”.
+            O que cada perfil pode fazer em cada parte do sistema. Tentativas sem permissão ficam registradas em Atividades como “Acesso negado”.
           </p>
         </div>
       </div>
@@ -278,7 +280,7 @@ function PermissionsTab() {
         <table className="table rbac-matrix">
           <thead>
             <tr>
-              <th>Recurso</th>
+              <th>Área</th>
               {m.roles.map((r) => (
                 <th key={r.id}>{r.label}</th>
               ))}
@@ -292,7 +294,7 @@ function PermissionsTab() {
                 </td>
                 {m.roles.map((r) => (
                   <td key={r.id}>
-                    <span className="rbac-ops">{res.permissions[r.id] || '–'}</span>
+                    <span className="rbac-ops">{opsText(res.permissions[r.id])}</span>
                     {res.permissions[r.id] && res.scope[r.id] && <span className="rbac-scope">{res.scope[r.id]}</span>}
                   </td>
                 ))}
@@ -308,10 +310,10 @@ function PermissionsTab() {
 const COUNT_LABEL: Record<string, string> = {
   usuarios: 'Usuários',
   sensores: 'Sensores',
-  leituras: 'Leituras',
-  leituras_demonstracao: 'Leituras de demonstração',
-  medicoes_ambientais: 'Medições ambientais',
-  importacoes: 'Importações',
+  leituras: 'Análises',
+  leituras_demonstracao: 'Análises de demonstração',
+  medicoes_ambientais: 'Medições do clima',
+  importacoes: 'Planilhas importadas',
 };
 
 function SystemTab() {
@@ -324,44 +326,35 @@ function SystemTab() {
       <div className="grid-3">
         <section className="card card-pad info-card">
           <Server aria-hidden="true" />
-          <h3>API</h3>
+          <h3>Sistema</h3>
           <dl className="kv">
             <dt>Versão</dt>
             <dd>{s.version}</dd>
-            <dt>Ambiente</dt>
-            <dd>{s.environment === 'production' ? 'Produção' : 'Desenvolvimento'}</dd>
-            <dt>Fuso da propriedade</dt>
+            <dt>Situação</dt>
+            <dd>{s.environment === 'production' ? 'Em uso (produção)' : 'Em testes'}</dd>
+            <dt>Fuso horário</dt>
             <dd>{s.timezone}</dd>
-            <dt>Leitura sem login</dt>
-            <dd>{s.publicRead ? 'Ativada (não recomendado)' : 'Desativada'}</dd>
+            <dt>Acesso sem login</dt>
+            <dd>{s.publicRead ? 'Permitido (não recomendado)' : 'Bloqueado'}</dd>
           </dl>
         </section>
         <section className="card card-pad info-card">
           <ScanSearch aria-hidden="true" />
-          <h3>Análise de imagens</h3>
+          <h3>Análise de fotos</h3>
           <dl className="kv">
-            <dt>Detector</dt>
-            <dd>{s.detector === 'yolo' ? 'Modelo YOLO treinado' : 'Análise de cor (HSV)'}</dd>
+            <dt>Modo</dt>
+            <dd>{s.detector === 'yolo' ? 'Localiza os cachos e avalia a cor' : 'Avalia apenas as cores da foto'}</dd>
           </dl>
-          <p className="muted small">{s.detectorDescription}</p>
-          {!s.modelLoaded && (
-            <p className="small">
-              Para usar o YOLO, publique o par <code>models/oasis-cachos.onnx</code> + <code>.json</code> (gerado por <code>ml/export_model.py</code>), instale o{' '}
-              <code>onnxruntime</code> e reinicie a API.
-            </p>
-          )}
+          {!s.modelLoaded && <p className="small">A localização automática dos cachos está desligada. Peça à equipe técnica para ativá-la.</p>}
         </section>
         <section className="card card-pad info-card">
           <Database aria-hidden="true" />
           <h3>Dados</h3>
           <dl className="kv">
-            <dt>Banco</dt>
-            <dd>{s.database}</dd>
-            <dt>Imagens armazenadas</dt>
+            <dt>Fotos guardadas</dt>
             <dd>
               <HardDrive size={14} style={{ display: 'inline', verticalAlign: '-2px' }} />{' '}
-              {s.storageMb == null ? 'armazenamento indisponível no momento' : `${s.storageMb.toLocaleString('pt-BR')} MB`}
-              {s.storageBackend === 's3' && <small className="muted"> · bucket de objetos (S3)</small>}
+              {s.storageMb == null ? 'indisponível no momento' : `${s.storageMb.toLocaleString('pt-BR')} MB`}
             </dd>
             {Object.entries(s.counts).map(([k, v]) => (
               <Fragment2 key={k} label={COUNT_LABEL[k] ?? k} value={formatNumber(v)} />
@@ -372,7 +365,7 @@ function SystemTab() {
       {s.counts.leituras_demonstracao > 0 && (
         <div className="notice notice-warn">
           <span>
-            Há {formatNumber(s.counts.leituras_demonstracao)} leituras de demonstração (sintéticas) no banco. Remova-as com <code>python -m app.cli clear-demo</code> antes de usar dados reais.
+            Há {formatNumber(s.counts.leituras_demonstracao)} análises de demonstração (exemplos fictícios). Peça à equipe técnica para removê-las antes de usar dados reais.
           </span>
         </div>
       )}
@@ -428,7 +421,7 @@ function AuditTab() {
                 <th>Data</th>
                 <th>Ação</th>
                 <th>Usuário</th>
-                <th>Alvo</th>
+                <th>Item</th>
                 <th>Detalhes</th>
                 <th>IP</th>
               </tr>
@@ -438,10 +431,10 @@ function AuditTab() {
                 <tr key={a.id}>
                   <td data-label="Data" className="nowrap">{formatDateTime(a.createdAt)}</td>
                   <td data-label="Ação">{AUDIT_ACTION_LABEL[a.action] ?? a.action}</td>
-                  <td data-label="Usuário">{a.actor ?? '—'}</td>
-                  <td data-label="Alvo" className="mono small">{a.target ?? '—'}</td>
-                  <td data-label="Detalhes" className="small audit-details">{a.details ?? '—'}</td>
-                  <td data-label="IP" className="mono small">{a.ip ?? '—'}</td>
+                  <td data-label="Usuário">{a.actor ?? '-'}</td>
+                  <td data-label="Item" className="mono small">{a.target ?? '-'}</td>
+                  <td data-label="Detalhes" className="small audit-details">{a.details ?? '-'}</td>
+                  <td data-label="IP" className="mono small">{a.ip ?? '-'}</td>
                 </tr>
               ))}
             </tbody>
@@ -466,64 +459,12 @@ function AuditTab() {
   );
 }
 
-const ENDPOINTS: [string, string, string][] = [
-  ['POST', '/ingest', 'Imagem do dispositivo (multipart: sensor_id, image, captured_at, battery, signal, firmware, temperature_c, humidity_pct)'],
-  ['POST', '/sensors/{id}/heartbeat', 'Sinal de vida: bateria, sinal, firmware, temperatura e umidade (JSON)'],
-  ['POST', '/sensors/{id}/environment', 'Medição ambiental avulsa (JSON)'],
-];
-
-function DevicesTab() {
-  const base = API_BASE.startsWith('http') ? API_BASE : `${window.location.origin}${API_BASE}`;
-  return (
-    <div className="stack">
-      <section className="card card-pad">
-        <h3 className="card-title">Como um dispositivo envia dados</h3>
-        <p className="muted small">Cada sensor usa o próprio token (cabeçalho <code>X-Device-Token</code>), gerado no cadastro ou em “Gerar novo token”. O firmware do ESP32-CAM e o gateway de edge estão no repositório oasis-api (pastas <code>iot/</code> e <code>edge/</code>).</p>
-        <div className="table-wrap">
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Método</th>
-                <th>Rota</th>
-                <th>Uso</th>
-              </tr>
-            </thead>
-            <tbody>
-              {ENDPOINTS.map(([m, p, d]) => (
-                <tr key={p}>
-                  <td className="mono">{m}</td>
-                  <td className="mono small">{base + p}</td>
-                  <td className="small">{d}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <h4 className="subhead">Teste pelo terminal</h4>
-        <pre className="code">{`curl -X POST ${base}/ingest \\
-  -H "X-Device-Token: <token do sensor>" \\
-  -F sensor_id=<código do sensor> \\
-  -F image=@cacho.jpg`}</pre>
-      </section>
-      <section className="card card-pad">
-        <h3 className="card-title">
-          <Radio size={16} style={{ display: 'inline', verticalAlign: '-2px' }} /> MQTT (via gateway de edge)
-        </h3>
-        <p className="muted small">
-          Tópicos <code>oasis/sensores/&#123;id&#125;/captura</code> (JPEG) e <code>oasis/sensores/&#123;id&#125;/meta</code> (JSON). O gateway avalia brilho e nitidez, mantém fila offline e encaminha para <code>/ingest</code>.
-        </p>
-      </section>
-    </div>
-  );
-}
-
 const TABS = [
   { id: 'usuarios', label: 'Usuários', icon: Users, el: <UsersTab /> },
-  { id: 'organizacoes', label: 'Organizações', icon: Building2, el: <OrganizationsTab /> },
+  { id: 'organizacoes', label: 'Empresas', icon: Building2, el: <OrganizationsTab /> },
   { id: 'permissoes', label: 'Perfis e permissões', icon: ShieldCheck, el: <PermissionsTab /> },
   { id: 'sistema', label: 'Sistema', icon: Settings2, el: <SystemTab /> },
-  { id: 'auditoria', label: 'Auditoria', icon: ScrollText, el: <AuditTab /> },
-  { id: 'dispositivos', label: 'Integração de dispositivos', icon: KeyRound, el: <DevicesTab /> },
+  { id: 'auditoria', label: 'Atividades', icon: ScrollText, el: <AuditTab /> },
 ];
 
 export default function Admin() {
@@ -532,7 +473,7 @@ export default function Admin() {
   return (
     <div className="page">
       <PageHeader eyebrow="Sistema"
-        title="Administração" description="Usuários, organizações, matriz de permissões, estado do sistema, trilha de auditoria e integração dos dispositivos." />
+        title="Administração" description="Usuários, empresas, permissões, situação do sistema e registro de atividades." />
       <div className="tabs" role="tablist">
         {TABS.map((t) => (
           <button key={t.id} role="tab" aria-selected={tab.id === t.id} onClick={() => setParams(t.id === 'usuarios' ? {} : { aba: t.id }, { replace: true })}>

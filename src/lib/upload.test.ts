@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ACCEPT_ATTRIBUTE, contentProblem, sniffImageKind, validateImageFile } from './upload';
+import { ACCEPT_ATTRIBUTE, contentProblem, FORMATS_NOTICE, sniffImageKind, validateImageFile } from './upload';
 
 const bytes = (...parts: (number[] | string)[]) =>
   new Uint8Array(parts.flatMap((p) => (typeof p === 'string' ? [...p].map((c) => c.charCodeAt(0)) : p)));
@@ -30,8 +30,8 @@ describe('identificação do formato pelo conteúdo', () => {
 
   it('recusa conteúdo que não é imagem, mesmo com extensão de foto', () => {
     expect(sniffImageKind(bytes('%PDF-1.7'))).toBeNull();
-    expect(contentProblem(null)).toMatch(/não é de uma imagem/);
-    expect(contentProblem('gif')).toMatch(/GIF/);
+    expect(contentProblem(null)).toMatch(/Não conseguimos abrir este arquivo/);
+    expect(contentProblem('gif')).toMatch(/não é aceito/);
     expect(contentProblem('heif')).toBeNull();
   });
 });
@@ -53,16 +53,28 @@ describe('validação antes do envio', () => {
       expect(ok(name, type)).toBeNull();
   });
 
-  it('explica por que recusa GIF, outros tipos, arquivo vazio e arquivo grande', () => {
-    expect(ok('a.gif', 'image/gif')).toMatch(/256 cores/);
-    expect(ok('a.pdf', 'application/pdf')).toMatch(/Formato não suportado/);
+  it('recusa GIF, outros tipos, arquivo vazio e arquivo grande', () => {
+    expect(ok('a.gif', 'image/gif')).toMatch(/formato de imagem não é aceito/);
+    expect(ok('a.pdf', 'application/pdf')).toMatch(/formato de arquivo não é aceito/);
     expect(ok('a.jpg', 'image/jpeg', 0)).toMatch(/vazio/);
-    expect(ok('a.jpg', 'image/jpeg', 9 * 1024 * 1024)).toMatch(/limite é 8 MB/);
+    expect(ok('a.jpg', 'image/jpeg', 9 * 1024 * 1024)).toMatch(/tamanho máximo é 8 MB/);
   });
 
   it('o seletor de arquivos oferece tipos e extensões', () => {
     expect(ACCEPT_ATTRIBUTE).toContain('image/heic');
     expect(ACCEPT_ATTRIBUTE).toContain('.heic');
     expect(ACCEPT_ATTRIBUTE).not.toContain('gif');
+  });
+});
+
+describe('card de formatos aceitos', () => {
+  it('lista só os formatos que a API processa, em linguagem simples', () => {
+    expect(FORMATS_NOTICE).toBe('São aceitos apenas os seguintes formatos de imagens: JPG, JPEG, PNG, WEBP, HEIC, HEIF, AVIF, BMP e TIFF.');
+    expect(FORMATS_NOTICE).not.toMatch(/GIF/);
+  });
+  it('a mensagem de formato recusado diz quais formatos usar', () => {
+    expect(validateImageFile({ name: 'a.gif', type: 'image/gif', size: 10 }, 8)).toBe(
+      'Este formato de imagem não é aceito. Envie a foto em JPG, JPEG, PNG, WEBP, HEIC, HEIF, AVIF, BMP ou TIFF.',
+    );
   });
 });

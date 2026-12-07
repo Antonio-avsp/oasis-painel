@@ -46,7 +46,7 @@ function NewSensorModal({ open, onClose }: { open: boolean; onClose: () => void 
         ) : (
           <>
             <h2 className="modal-title">Novo sensor</h2>
-            <p className="muted small">O status passa a “online” quando o dispositivo enviar o primeiro sinal com o token gerado.</p>
+            <p className="muted small">O sensor passa a aparecer como “Funcionando” quando enviar o primeiro sinal.</p>
             <SensorForm onSubmit={(v) => mutation.mutate(v)} submitting={mutation.isPending} submitLabel="Cadastrar sensor" serverError={mutation.isError ? errorMessage(mutation.error) : null} />
           </>
         )}
@@ -93,9 +93,9 @@ export default function Sensors() {
   return (
     <div className="page">
       <PageHeader
-        eyebrow="Rede de dispositivos"
+        eyebrow="Sensores do campo"
         title="Sensores"
-        description="Dispositivos de captura instalados nos talhões. O status é calculado pela última comunicação, bateria e sinal informados pelo próprio dispositivo."
+        description="Câmeras e sensores instalados nos talhões. A situação de cada um mostra se ele está enviando dados normalmente."
         actions={
           can('gerenciarSensores') && (
             <button className="btn btn-primary" onClick={() => setCreating(true)}>
@@ -127,7 +127,7 @@ export default function Sensors() {
               ) : undefined
             }
           >
-            {can('gerenciarSensores') ? 'Cadastre os dispositivos ou importe uma planilha de sensores.' : 'Peça a um administrador para cadastrar os dispositivos.'}
+            {can('gerenciarSensores') ? 'Cadastre os sensores ou importe uma planilha.' : 'Peça a um administrador para cadastrar os sensores.'}
           </EmptyState>
         </div>
       ) : (
@@ -177,7 +177,7 @@ export default function Sensors() {
                     <dd>{formatPct(sel.qualityRatio)}</dd>
                     <dt>Última leitura</dt>
                     <dd>{sel.lastReadingAt ? formatDateTime(sel.lastReadingAt) : 'nenhuma'}</dd>
-                    <dt>Comunicação</dt>
+                    <dt>Último sinal</dt>
                     <dd>{formatRelative(sel.lastCommunication)}</dd>
                     <dt>Bateria / sinal</dt>
                     <dd className="row" style={{ gap: 10 }}>
@@ -204,7 +204,7 @@ export default function Sensors() {
             <div className="table-toolbar">
               <div className="input-icon">
                 <Search aria-hidden="true" />
-                <input className="input" placeholder="Código, nome, bloco ou local…" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Pesquisar sensores" />
+                <input className="input" placeholder="Buscar por código, nome, bloco ou local" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Pesquisar sensores" />
               </div>
               <select className="select" value={block} onChange={(e) => setBlock(e.target.value)} aria-label="Filtrar por bloco">
                 <option value="todos">Todos os blocos</option>
@@ -212,8 +212,8 @@ export default function Sensors() {
                   <option key={b}>{b}</option>
                 ))}
               </select>
-              <select className="select" value={status} onChange={(e) => setStatus(e.target.value as SensorStatus | 'todos')} aria-label="Filtrar por status">
-                <option value="todos">Todos os status</option>
+              <select className="select" value={status} onChange={(e) => setStatus(e.target.value as SensorStatus | 'todos')} aria-label="Filtrar por situação">
+                <option value="todos">Todas as situações</option>
                 {STATUSES.map((s) => (
                   <option key={s} value={s}>
                     {SENSOR_STATUS_LABEL[s]}
@@ -238,11 +238,11 @@ export default function Sensors() {
                     <tr>
                       <th>Sensor</th>
                       <th>Local</th>
-                      <th>Status</th>
+                      <th>Situação</th>
                       <th className="num">Análises</th>
                       <th className="num">% Boa</th>
                       <th>Última leitura</th>
-                      <th>Comunicação</th>
+                      <th>Último sinal</th>
                       <th>Bateria / sinal</th>
                       {manage && <th className="actions-col">Ações</th>}
                     </tr>
@@ -285,14 +285,14 @@ export default function Sensors() {
                       </div>
                       <div>
                         <span>Última leitura</span>
-                        <strong>{s.lastReadingAt ? formatRelative(s.lastReadingAt) : '—'}</strong>
+                        <strong>{s.lastReadingAt ? formatRelative(s.lastReadingAt) : '-'}</strong>
                       </div>
                     </div>
                     <div className="sensor-foot">
                       <BatteryMeter value={s.battery} />
                       <SignalMeter dbm={s.signal} />
                       {!s.hasValidLocation && (
-                        <span className="muted" title="Sem coordenadas — não aparece no mapa">
+                        <span className="muted" title="Sem localização, não aparece no mapa">
                           <MapPinOff size={14} aria-label="Sem coordenadas" />
                         </span>
                       )}
@@ -321,7 +321,7 @@ function SensorRow({ s, selected, onOpen, onHover, actions }: { s: Sensor; selec
       </td>
       <td data-label="Local">
         {s.block} · {s.location}
-        {!s.hasValidLocation && <div className="muted small">sem coordenadas</div>}
+        {!s.hasValidLocation && <div className="muted small">sem localização</div>}
       </td>
       <td data-label="Status">
         <SensorStatusBadge status={s.status} title={s.statusReason} />
@@ -332,7 +332,7 @@ function SensorRow({ s, selected, onOpen, onHover, actions }: { s: Sensor; selec
       <td data-label="% Boa" className="num">
         {formatPct(s.qualityRatio)}
       </td>
-      <td data-label="Última leitura">{s.lastReadingAt ? formatDateTime(s.lastReadingAt) : '—'}</td>
+      <td data-label="Última leitura">{s.lastReadingAt ? formatDateTime(s.lastReadingAt) : '-'}</td>
       <td data-label="Comunicação">{formatRelative(s.lastCommunication)}</td>
       <td data-label="Bateria / sinal">
         <span className="row" style={{ gap: 10 }}>

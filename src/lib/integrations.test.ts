@@ -18,7 +18,7 @@ describe('ThingSpeak', () => {
     expect(formatFieldValue(27.456)).toBe('27,46');
     expect(formatFieldValue(27.456, '°C')).toBe('27,46 °C');
     expect(formatFieldValue(1234.56, 'lx')).toBe('1.234,6 lx');
-    expect(formatFieldValue(null, '%')).toBe('—');
+    expect(formatFieldValue(null, '%')).toBe('-');
   });
   it('mantém lacunas na série e identifica períodos com mais de um dia', () => {
     const entries = [entry('2026-10-14T10:00:00Z', { field1: 1 }), entry('2026-10-15T10:00:00Z', { field1: null })];
@@ -41,7 +41,7 @@ describe('Zarc', () => {
   it('formata a janela de plantio', () => {
     expect(formatWindow(win({ startDay: 1, startMonth: 4, endDay: 31, endMonth: 5 }))).toBe('01/04 a 31/05');
     expect(formatHarvest(win({}))).toBe('2026/2027');
-    expect(formatHarvest(win({ harvestStart: null, harvestEnd: null }))).toBe('—');
+    expect(formatHarvest(win({ harvestStart: null, harvestEnd: null }))).toBe('-');
   });
   it('calcula os meses cobertos, inclusive na virada do ano', () => {
     expect(monthsCovered(win({ startMonth: 4, endMonth: 6 }))).toEqual([4, 5, 6]);
@@ -63,10 +63,10 @@ describe('validação de imagem', () => {
   });
   it('rejeita formatos, arquivos vazios e grandes demais com mensagens claras', () => {
     expect(validateImageFile({ name: 'IMG_1.HEIC', type: '', size: 10 }, 8)).toBeNull(); // HEIC agora é convertido pela API
-    expect(validateImageFile({ ...ok, name: 'a.gif', type: 'image/gif' }, 8)).toMatch(/256 cores/);
-    expect(validateImageFile({ ...ok, name: 'a.pdf', type: 'application/pdf' }, 8)).toMatch(/JPEG, PNG, WEBP, HEIC\/HEIF/);
+    expect(validateImageFile({ ...ok, name: 'a.gif', type: 'image/gif' }, 8)).toMatch(/não é aceito/);
+    expect(validateImageFile({ ...ok, name: 'a.pdf', type: 'application/pdf' }, 8)).toMatch(/JPG, JPEG, PNG, WEBP, HEIC, HEIF, AVIF, BMP ou TIFF/);
     expect(validateImageFile({ ...ok, size: 0 }, 8)).toMatch(/vazio/);
-    expect(validateImageFile({ ...ok, size: 9 * 1024 * 1024 }, 8)).toMatch(/limite é 8 MB/);
+    expect(validateImageFile({ ...ok, size: 9 * 1024 * 1024 }, 8)).toMatch(/tamanho máximo é 8 MB/);
   });
 });
 
@@ -74,7 +74,7 @@ describe('resumo das detecções', () => {
   const det = (kind: Detection['kind'], label: string, confidence: number): Detection => ({ kind, label, confidence, box: [0, 0, 0.1, 0.1] });
   it('agrupa por classe com contagem e confiança, cachos primeiro', () => {
     const summary = summarizeDetections([det('anomalia', 'mancha_leve', 0.6), det('anomalia', 'podridao', 0.7), det('cacho', 'syrah', 0.9), det('anomalia', 'podridao', 0.9)]);
-    expect(summary.map((s) => [s.name, s.count])).toEqual([['Cacho — Syrah', 1], ['Sinais de podridão', 2], ['Manchas leves', 1]]);
+    expect(summary.map((s) => [s.name, s.count])).toEqual([['Cacho de Syrah', 1], ['Sinais de podridão', 2], ['Manchas leves', 1]]);
     expect(summary[1].maxConfidence).toBe(0.9);
     expect(summary[1].avgConfidence).toBeCloseTo(0.8);
     expect(summarizeDetections([])).toEqual([]);

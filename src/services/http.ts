@@ -67,12 +67,12 @@ export function buildQuery(params?: Query): string {
 const STATUS_MESSAGE: Record<number, string> = {
   401: 'Sua sessão expirou. Entre novamente.',
   403: 'Seu perfil não tem permissão para esta ação.',
-  404: 'Registro não encontrado.',
-  413: 'Arquivo grande demais.',
+  404: 'Não encontrado.',
+  413: 'O arquivo é grande demais.',
   429: 'Muitas tentativas. Aguarde alguns minutos.',
-  500: 'Erro interno no servidor.',
-  502: 'A API não está respondendo.',
-  503: 'Serviço temporariamente indisponível.',
+  500: 'Algo deu errado no servidor. Tente novamente.',
+  502: 'O servidor não está respondendo. Tente novamente em instantes.',
+  503: 'O serviço está indisponível no momento. Tente novamente em instantes.',
 };
 
 async function toError(res: Response): Promise<ApiError> {
@@ -117,7 +117,7 @@ export async function request(path: string, opts: RequestOptions = {}): Promise<
   } catch (e) {
     if (init.signal?.aborted) throw e;
     const timedOut = controller.signal.aborted;
-    throw new ApiError(0, timedOut ? 'A API demorou demais para responder. Tente novamente.' : 'Não foi possível conectar à API OASIS. Verifique se o servidor está em execução.');
+    throw new ApiError(0, timedOut ? 'O servidor demorou para responder. Tente novamente.' : 'Não foi possível conectar ao servidor. Verifique sua internet e tente novamente.');
   } finally {
     clearTimeout(timer);
   }

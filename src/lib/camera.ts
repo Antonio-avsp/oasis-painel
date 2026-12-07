@@ -10,8 +10,8 @@ export function cameraSupport(env: { isSecureContext?: boolean; mediaDevices?: {
 }
 
 export const SUPPORT_MESSAGE: Record<Exclude<CameraSupport, 'ok'>, string> = {
-  insecure: 'A câmera só pode ser usada em páginas seguras (HTTPS). Abra o painel pelo endereço https:// ou escolha uma foto do aparelho.',
-  unsupported: 'Este navegador não permite usar a câmera pela página. Use o botão abaixo para tirar a foto com o aplicativo de câmera ou escolha uma foto do aparelho.',
+  insecure: 'A câmera só funciona quando o site é aberto em modo seguro (endereço começando com https). Você pode escolher uma foto do aparelho.',
+  unsupported: 'Este navegador não permite usar a câmera pelo site. Tire a foto com o aplicativo de câmera do aparelho e depois escolha o arquivo.',
 };
 
 /** Mensagem clara para cada erro do getUserMedia (nomes padronizados pela especificação Media Capture). */

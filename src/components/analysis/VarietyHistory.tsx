@@ -25,7 +25,7 @@ export function VarietyHistory({ varietyId, filters }: { varietyId: VarietyId; f
   if (c.total === 0)
     return (
       <div className="card">
-        <EmptyState title={`Nenhuma leitura de ${v.name} no período`}>Amplie o período ou envie imagens de um sensor instalado em talhão desta variedade.</EmptyState>
+        <EmptyState title={`Nenhuma análise de ${v.name} no período`}>Escolha um período maior ou envie fotos de um talhão desta variedade.</EmptyState>
       </div>
     );
 
@@ -93,7 +93,7 @@ export function VarietyHistory({ varietyId, filters }: { varietyId: VarietyId; f
       >
         {days.isPending ? <LoadingBlock /> : days.isError ? <ErrorState error={days.error} compact /> : <AnalysesByDayChart days={days.data} />}
       </ChartCard>
-      <ChartCard title="Estágios de maturação" subtitle="Estimados pela cor das bagas (ou informados na importação)" size="sm">
+      <ChartCard title="Estágios de maturação" subtitle="Estimados pela cor das bagas ou informados na planilha" size="sm">
         {maturation.isPending ? (
           <LoadingBlock height={180} />
         ) : mat.length === 0 ? (

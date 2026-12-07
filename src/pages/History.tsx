@@ -93,7 +93,7 @@ export default function History() {
     setExporting(true);
     try {
       await exportReadings(filters);
-      toast.success('Exportação gerada.');
+      toast.success('Arquivo baixado.');
     } catch (e) {
       toast.error(errorMessage(e));
     } finally {
@@ -106,10 +106,10 @@ export default function History() {
       <PageHeader
         eyebrow="Registro completo"
         title="Histórico de análises"
-        description="Todas as leituras registradas — de sensores, envios manuais e importações — com filtros combináveis."
+        description="Todas as análises registradas, vindas de sensores, de fotos enviadas e de planilhas. Use os filtros para encontrar o que procura."
         actions={
           <button className="btn btn-secondary" onClick={doExport} disabled={exporting || total === 0}>
-            {exporting ? <span className="spinner" /> : <Download />} Exportar CSV
+            {exporting ? <span className="spinner" /> : <Download />} Baixar planilha
           </button>
         }
       />
@@ -213,12 +213,12 @@ export default function History() {
       </section>
 
       <div className="grid-main-side">
-        <ChartCard title="Leituras filtradas" subtitle="Por dia e classificação" legend={<QualityLegend counts={counts} />} size="sm">
-          {!byDay.data ? <LoadingBlock height={200} /> : total === 0 ? <EmptyState compact title="Nenhuma leitura" /> : <AnalysesByDayChart days={byDay.data} />}
+        <ChartCard title="Análises encontradas" subtitle="Por dia e classificação" legend={<QualityLegend counts={counts} />} size="sm">
+          {!byDay.data ? <LoadingBlock height={200} /> : total === 0 ? <EmptyState compact title="Nenhuma análise" /> : <AnalysesByDayChart days={byDay.data} />}
         </ChartCard>
         <section className="card card-pad">
           <h3 className="card-title">Resumo</h3>
-          <p className="card-sub">Indicadores dos filtros atuais</p>
+          <p className="card-sub">Números dos filtros escolhidos</p>
           {summary.isPending ? (
             <LoadingBlock height={160} />
           ) : summary.isError ? (
@@ -255,7 +255,7 @@ export default function History() {
           <ErrorState error={readings.error} onRetry={() => void readings.refetch()} />
         ) : readings.data.items.length === 0 ? (
           <EmptyState icon={<Search aria-hidden="true" />} title="Nenhuma análise encontrada">
-            {active ? 'Ajuste os filtros ou a pesquisa.' : 'Ainda não há leituras registradas.'}
+            {active ? 'Mude os filtros ou a pesquisa.' : 'Ainda não há análises registradas.'}
           </EmptyState>
         ) : (
           <div className={`table-wrap ${readings.isPlaceholderData ? 'is-refreshing' : ''}`}>
@@ -320,7 +320,7 @@ export default function History() {
           </div>
         )}
         <div className="pagination">
-          <span>{total ? `${(page - 1) * PAGE_SIZE + 1}–${Math.min(page * PAGE_SIZE, total)} de ${formatNumber(total)} análises` : '0 análises'}</span>
+          <span>{total ? `${(page - 1) * PAGE_SIZE + 1} a ${Math.min(page * PAGE_SIZE, total)} de ${formatNumber(total)} análises` : '0 análises'}</span>
           <div className="row">
             <button className="icon-btn" onClick={() => update({ pagina: String(page - 1) }, true)} disabled={page <= 1} aria-label="Página anterior">
               <ChevronLeft />

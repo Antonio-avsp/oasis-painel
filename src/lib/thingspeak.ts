@@ -3,7 +3,7 @@ import { dayKey, formatShortDate, formatTime } from './format';
 
 /** Valor de um campo com a unidade configurada no servidor (nenhuma unidade é presumida). */
 export function formatFieldValue(value: number | null | undefined, unit?: string | null): string {
-  if (value === null || value === undefined) return '—';
+  if (value === null || value === undefined) return '-';
   const text = value.toLocaleString('pt-BR', { maximumFractionDigits: Math.abs(value) >= 100 ? 1 : 2 });
   return unit ? `${text} ${unit}` : text;
 }

@@ -11,11 +11,11 @@ export const formatDateTime = (iso: string | Date) => `${formatDate(iso)} · ${f
 export const formatLongDate = (iso: string | Date) => longDateFmt.format(new Date(iso));
 export const formatNumber = (n: number) => numberFmt.format(n);
 export const formatPct = (ratio: number | null | undefined, digits = 0) =>
-  ratio === null || ratio === undefined ? '—' : `${(ratio * 100).toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits })}%`;
+  ratio === null || ratio === undefined ? '-' : `${(ratio * 100).toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits })}%`;
 
 /** Valor numérico opcional com unidade (ex.: "27,5 °C"); ausente → "—". */
 export const formatMeasure = (value: number | null | undefined, unit: string, digits = 1) =>
-  value === null || value === undefined ? '—' : `${value.toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits })} ${unit}`;
+  value === null || value === undefined ? '-' : `${value.toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits })} ${unit}`;
 
 /** Data/hora local em formato de campo `datetime-local` (AAAA-MM-DDTHH:MM). */
 export function toLocalInput(d: Date): string {

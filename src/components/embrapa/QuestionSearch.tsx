@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import type { EmbrapaQuestion, EmbrapaScope } from '../../data/types';
 import { useEmbrapaSearch, useIntegrations } from '../../hooks/queries';
 import { formatNumber } from '../../lib/format';
-import { EMBRAPA_LINKS, TOPICS } from '../../services/embrapa';
+import { TOPICS } from '../../services/embrapa';
 import { IntegrationPending, SourceNote } from '../ui/Integration';
 import { EmptyState, ErrorState, LoadingBlock } from '../ui/States';
 
@@ -78,27 +78,21 @@ export function QuestionSearch({ onShowVarieties }: { onShowVarieties: () => voi
   if (!configured)
     return (
       <IntegrationPending
-        title="As perguntas e respostas da Embrapa ainda não estão disponíveis neste servidor"
+        title="As perguntas e respostas da Embrapa ainda não estão disponíveis"
         action={
           <>
             <button className="btn btn-primary btn-sm" onClick={onShowVarieties}>
-              Ver as variedades monitoradas
+              Ver as variedades
             </button>
             <Link to="/sobre#embrapa" className="btn btn-secondary btn-sm">
-              Como a integração funciona
+              Saiba mais
             </Link>
           </>
         }
       >
         <p>
-          Este conteúdo vem da API RespondeAgro, da plataforma{' '}
-          <a href={EMBRAPA_LINKS.agroapi} target="_blank" rel="noopener noreferrer">
-            AgroAPI da Embrapa
-          </a>
-          , que exige credenciais de acesso. Enquanto elas não forem configuradas, nenhum texto é exibido no lugar, para não ser confundido com informação oficial da Embrapa.
-        </p>
-        <p className="small">
-          Administradores: defina <code>EMBRAPA_CONSUMER_KEY</code> e <code>EMBRAPA_CONSUMER_SECRET</code> no arquivo <code>.env</code> da API e reinicie o serviço.
+          Este conteúdo vem da Embrapa e será exibido assim que o acesso for liberado pelo administrador. Enquanto isso, nada é mostrado no lugar, para não ser confundido
+          com informação oficial.
         </p>
       </IntegrationPending>
     );
@@ -157,7 +151,7 @@ export function QuestionSearch({ onShowVarieties }: { onShowVarieties: () => voi
 
       <section className="card qa-results" aria-busy={search.isFetching}>
         {search.isPending ? (
-          <LoadingBlock height={260} label="Consultando a Embrapa…" />
+          <LoadingBlock height={260} label="Buscando as respostas da Embrapa…" />
         ) : search.isError ? (
           <ErrorState error={search.error} onRetry={() => void search.refetch()} />
         ) : data!.items.length === 0 ? (
@@ -183,7 +177,7 @@ export function QuestionSearch({ onShowVarieties }: { onShowVarieties: () => voi
             {pages > 1 && (
               <div className="pagination">
                 <span>
-                  {(page - 1) * data!.pageSize + 1}–{Math.min(page * data!.pageSize, data!.total)} de {formatNumber(data!.total)}
+                  {(page - 1) * data!.pageSize + 1} a {Math.min(page * data!.pageSize, data!.total)} de {formatNumber(data!.total)}
                 </span>
                 <div className="row">
                   <button className="icon-btn" onClick={() => update({ pagina: String(page - 1) })} disabled={page <= 1} aria-label="Página anterior">

@@ -9,16 +9,15 @@ export function Footer() {
           <div>
             <Brand />
             <p className="footer-about">
-              Observação Agroambiental Sensorizada, Inteligente e Sustentável. IoT, Inteligência Artificial e visão computacional para transformar imagens do cultivo em
-              informações sobre as uvas.
+              Observação Agroambiental Sensorizada, Inteligente e Sustentável. Medições do campo e análise de fotos para acompanhar a qualidade das uvas.
             </p>
           </div>
           <div>
             <h4>Plataforma</h4>
             <ul>
-              <li><Link to="/dashboard">Dashboard</Link></li>
+              <li><Link to="/dashboard">Visão geral</Link></li>
               <li><Link to="/monitoramento">Monitoramento</Link></li>
-              <li><Link to="/analises">Análise de imagem</Link></li>
+              <li><Link to="/analises">Análise de fotos</Link></li>
               <li><Link to="/historico">Histórico</Link></li>
             </ul>
           </div>
@@ -27,8 +26,7 @@ export function Footer() {
             <ul>
               <li><Link to="/uvas">Uvas e viticultura</Link></li>
               <li><Link to="/#vale">Vale do São Francisco</Link></li>
-              <li><Link to="/sobre">Documentação técnica</Link></li>
-              <li><Link to="/sobre#tecnologias">Tecnologias</Link></li>
+              <li><Link to="/sobre">Sobre a OASIS</Link></li>
             </ul>
           </div>
           <div>
@@ -41,8 +39,8 @@ export function Footer() {
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} OASIS · Projeto Integrador — Inteligência de Dados no Vale do São Francisco</span>
-          <span>Observar → Sensorizar → Analisar → Inteligir → Sustentar</span>
+          <span>© {new Date().getFullYear()} OASIS · Projeto Integrador: Inteligência de Dados no Vale do São Francisco</span>
+          <span>Observar, medir, analisar e cuidar do vinhedo</span>
         </div>
       </div>
     </footer>

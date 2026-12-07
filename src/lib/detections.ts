@@ -17,7 +17,7 @@ export function detectionName(d: Pick<Detection, 'kind' | 'label'>, generic = fa
   if (d.kind === 'cacho') {
     if (generic) return 'Cacho de uva';
     const variety = VARIETY_BY_ID[d.label.replace(/_/g, '-') as VarietyId];
-    return variety ? `Cacho — ${variety.name}` : 'Cacho';
+    return variety ? `Cacho de ${variety.name}` : 'Cacho';
   }
   return ANOMALY_LABEL[d.label] ?? d.label;
 }

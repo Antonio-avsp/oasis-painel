@@ -30,7 +30,7 @@ function VarietyCard({ id, group, selected, onSelect }: { id: VarietyId; group?:
         <span className="variety-total">{formatNumber(total)}</span>
       </div>
       {total === 0 ? (
-        <p className="muted small">Sem leituras no período.</p>
+        <p className="muted small">Sem análises no período.</p>
       ) : (
         <>
           <div className="stack-bar" role="img" aria-label={QUALITY_ORDER.map((q) => `${QUALITY_LABEL[q]} ${formatPct(ratio(group![q], total))}`).join(', ')}>
@@ -79,7 +79,7 @@ export default function Classification() {
       <PageHeader
         eyebrow="Resultados por variedade"
         title="Classificação das uvas"
-        description="Resultado das análises por variedade: quantidade, distribuição das classificações, confiança e maturação."
+        description="Veja como estão as uvas de cada variedade: quantidade de análises, classificação, confiança e maturação."
         actions={
           <Link to="/uvas" className="btn btn-secondary">
             <BookOpen /> Critérios por variedade
