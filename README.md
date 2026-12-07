@@ -13,7 +13,7 @@ Projeto Integrador **“Inteligência de Dados no Vale do São Francisco”**
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Deploy-Vercel-000000?logo=vercel&logoColor=white)
 
-[**Acessar o sistema**](https://oasis-uva.vercel.app) ·
+[**Acessar o sistema**](https://oasis-br.vercel.app) ·
 [API (backend e IA)](https://github.com/Antonio-avsp/oasis-api) ·
 [Banco de dados](https://github.com/Antonio-avsp/oasis-banco)
 
@@ -168,7 +168,7 @@ flowchart LR
 
 | Item | Onde |
 | --- | --- |
-| URL publicada | https://oasis-uva.vercel.app |
+| URL publicada | https://oasis-br.vercel.app |
 | Pipeline | [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) — execuções na aba **Actions** |
 | Infraestrutura em código | [`vercel.json`](vercel.json): framework, comandos, rotas da SPA e cabeçalhos de segurança |
 | Variável na Vercel (Production) | `VITE_API_URL` = endereço HTTPS da API |
