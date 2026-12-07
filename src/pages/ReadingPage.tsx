@@ -36,7 +36,7 @@ export default function ReadingPage() {
     },
   });
 
-  if (reading.isError && reading.error instanceof ApiError && reading.error.status === 404) return <NotFound inline title="Leitura não encontrada" back="/historico" />;
+  if (reading.isError && reading.error instanceof ApiError && reading.error.status === 404) return <NotFound inline title="Análise não encontrada" back="/historico" />;
   if (reading.isPending) return (
       <PageShell title={id} crumbs={[{ to: '/historico', label: 'Histórico' }]}>
         <LoadingBlock height={360} />
@@ -68,10 +68,10 @@ export default function ReadingPage() {
         <ReadingDetail reading={r} />
       </section>
       <ReadingGuidancePanel reading={r} />
-      <Modal open={confirm} onClose={() => setConfirm(false)} label="Excluir leitura" size="sm">
+      <Modal open={confirm} onClose={() => setConfirm(false)} label="Excluir análise" size="sm">
         <div className="modal-body">
-          <h2 className="modal-title">Excluir a leitura {r.id}?</h2>
-          <p>A leitura, as detecções e os arquivos de imagem serão removidos definitivamente. A exclusão fica registrada na auditoria.</p>
+          <h2 className="modal-title">Excluir a análise {r.id}?</h2>
+          <p>A análise, as marcações e a foto serão apagadas para sempre. A exclusão fica registrada no histórico de atividades.</p>
           {remove.isError && <div className="form-error">{errorMessage(remove.error)}</div>}
           <div className="form-actions">
             <button className="btn btn-secondary" onClick={() => setConfirm(false)}>

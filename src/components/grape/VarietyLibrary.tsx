@@ -12,8 +12,8 @@ import { Photo } from '../ui/Photo';
 
 export const CRITERIA_INFO = [
   { q: 'boa' as const, icon: CircleCheck, text: 'Características visuais dentro dos parâmetros esperados para a variedade.' },
-  { q: 'atencao' as const, icon: TriangleAlert, text: 'Características que precisam ser acompanhadas nas próximas leituras.' },
-  { q: 'critica' as const, icon: OctagonAlert, text: 'Características visuais fora do padrão esperado — recomenda-se inspeção em campo.' },
+  { q: 'atencao' as const, icon: TriangleAlert, text: 'Características que precisam ser acompanhadas nas próximas análises.' },
+  { q: 'critica' as const, icon: OctagonAlert, text: 'Características visuais fora do padrão esperado. Recomenda-se olhar o cacho no campo.' },
 ];
 
 export function CriteriaList({ variety }: { variety: Variety }) {
@@ -129,7 +129,7 @@ export function VarietyLibrary() {
       <div className="section-title">
         <div>
           <h2>Como as uvas são classificadas</h2>
-          <p>Cada leitura recebe uma das três classificações a partir da análise da imagem.</p>
+          <p>Cada análise recebe uma das três classificações, de acordo com o que foi visto na foto.</p>
         </div>
       </div>
       <div className="grid-3">

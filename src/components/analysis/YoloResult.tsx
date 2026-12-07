@@ -10,7 +10,7 @@ export function YoloResult({ reading }: { reading: Reading }) {
   const rows: [string, string, string?][] = [
     [VARIETY_ROW_LABEL[kind], VARIETY_BY_ID[reading.varietyId]?.name ?? reading.varietyId],
     ...(reading.predictedVariety && reading.varietyConfidence != null
-      ? ([['Variedade prevista pela foto', `${reading.predictedVarietyName ?? reading.predictedVariety} (${formatPct(reading.varietyConfidence)})`]] as [string, string][])
+      ? ([['Variedade sugerida pela foto', `${reading.predictedVarietyName ?? reading.predictedVariety} (${formatPct(reading.varietyConfidence)})`]] as [string, string][])
       : []),
     [CONFIDENCE_LABEL[kind], formatPct(reading.confidence)],
     ['Condição visual', reading.visualCondition],
@@ -20,7 +20,7 @@ export function YoloResult({ reading }: { reading: Reading }) {
   const anomalies = reading.detections.filter((d) => d.kind === 'anomalia').length;
   return (
     <div className="yolo-output" aria-label="Resultado da análise">
-      <div className="yolo-output-head mono">{reading.modelVersion}</div>
+      <div className="yolo-output-head">Resumo da análise</div>
       <dl>
         {rows.map(([k, v, q]) => (
           <div key={k}>
@@ -30,8 +30,7 @@ export function YoloResult({ reading }: { reading: Reading }) {
         ))}
       </dl>
       <div className="yolo-output-foot mono">
-        {reading.clustersDetected} cacho(s) · {anomalies} anomalia(s)
-        {reading.source !== 'importacao' ? ` · ${reading.processingMs} ms` : ''}
+        {reading.clustersDetected} cacho(s) · {anomalies} problema(s) apontado(s)
       </div>
     </div>
   );

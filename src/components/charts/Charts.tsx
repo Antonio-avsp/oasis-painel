@@ -304,7 +304,7 @@ export function TelemetryChart({ labels, battery, signal }: { labels: string[]; 
         labels,
         datasets: [
           { label: 'Bateria (%)', data: battery, borderColor: '#1f9d55', backgroundColor: '#1f9d55', yAxisID: 'y', borderWidth: 2, tension: 0.25, pointRadius: labels.length > 40 ? 0 : 2, spanGaps: true },
-          { label: 'Sinal (dBm)', data: signal, borderColor: '#6d1c3f', backgroundColor: '#6d1c3f', yAxisID: 'y1', borderWidth: 2, tension: 0.25, pointRadius: labels.length > 40 ? 0 : 2, spanGaps: true, borderDash: [5, 4] },
+          { label: 'Sinal', data: signal, borderColor: '#6d1c3f', backgroundColor: '#6d1c3f', yAxisID: 'y1', borderWidth: 2, tension: 0.25, pointRadius: labels.length > 40 ? 0 : 2, spanGaps: true, borderDash: [5, 4] },
         ],
       }}
       plugins={[crosshair]}

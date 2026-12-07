@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Camera, CircleCheck, Cpu, FileImage, ImageUp, RotateCcw, Upload, X } from 'lucide-react';
+import { Camera, CircleCheck, Cpu, FileImage, ImageUp, Info, RotateCcw, Upload, X } from 'lucide-react';
 import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { Link } from 'react-router-dom';
 import type { Reading } from '../../data/types';
@@ -7,7 +7,7 @@ import { VARIETY_BY_ID } from '../../data/varieties';
 import { useAnalysisModel, useSensors } from '../../hooks/queries';
 import { formatBytes, toLocalInput } from '../../lib/format';
 import { cameraSupport, SUPPORT_MESSAGE } from '../../lib/camera';
-import { ACCEPT_ATTRIBUTE, ACCEPTED_FORMATS_TEXT, contentProblem, decodeImage, readImageKind, SERVER_CONVERTED, validateImageFile, type ImageKind } from '../../lib/upload';
+import { ACCEPT_ATTRIBUTE, ACCEPTED_FORMATS_TEXT, contentProblem, decodeImage, FORMATS_NOTICE, readImageKind, SERVER_CONVERTED, validateImageFile, type ImageKind } from '../../lib/upload';
 import { uploadImage } from '../../services/api';
 import { ApiError } from '../../services/http';
 import { EmptyState, errorMessage, LoadingBlock } from '../ui/States';
@@ -19,16 +19,16 @@ import { ReadingDetail } from './ReadingDetail';
 
 const STEPS = ['Escolha ou tire a foto', 'Confira a prévia', 'Envie para análise', 'Veja o resultado'];
 
-const KIND_LABEL: Record<ImageKind, string> = { jpeg: 'JPEG', png: 'PNG', webp: 'WEBP', heif: 'HEIC/HEIF', avif: 'AVIF', bmp: 'BMP', tiff: 'TIFF', gif: 'GIF' };
+const KIND_LABEL: Record<ImageKind, string> = { jpeg: 'JPEG', png: 'PNG', webp: 'WEBP', heif: 'HEIC', avif: 'AVIF', bmp: 'BMP', tiff: 'TIFF', gif: 'GIF' };
 
 /** Orientação prática conforme o erro devolvido pela API. */
 function errorHint(error: unknown): string | null {
   if (!(error instanceof ApiError)) return null;
-  if (error.isNetwork) return 'Confira se a API está em execução e tente novamente.';
-  if (error.status === 409) return 'Escolha outro horário de captura ou deixe o campo em branco para usar o horário do envio.';
-  if (error.status === 413) return 'Reduza a resolução ou comprima a foto antes de enviar.';
-  if (error.status === 415) return `Envie uma foto ${ACCEPTED_FORMATS_TEXT} que abra normalmente no computador ou no celular.`;
-  if (error.status === 503 || error.status === 504) return 'O serviço de análise está ocupado ou indisponível. Aguarde alguns instantes e envie novamente.';
+  if (error.isNetwork) return 'Não foi possível falar com o servidor. Verifique sua internet e tente novamente.';
+  if (error.status === 409) return 'Já existe uma foto deste sensor nesse horário. Escolha outro horário ou deixe o campo em branco.';
+  if (error.status === 413) return 'Diminua o tamanho da foto antes de enviar.';
+  if (error.status === 415) return `Envie a foto em ${ACCEPTED_FORMATS_TEXT}.`;
+  if (error.status === 503 || error.status === 504) return 'A análise está ocupada no momento. Aguarde alguns instantes e envie novamente.';
   return null;
 }
 
@@ -61,6 +61,7 @@ export function ImageUpload() {
   const [noPreview, setNoPreview] = useState(false);
   const [camera, setCamera] = useState(false);
   const [checking, setChecking] = useState(false);
+  const [picked, setPicked] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const cameraInput = useRef<HTMLInputElement>(null);
   const pickToken = useRef(0);
@@ -127,6 +128,7 @@ export function ImageUpload() {
     setLocalError(null);
     mutation.reset();
     if (!f) return;
+    setPicked(true);
     const token = ++pickToken.current;
     const problem = validateImageFile(f, maxMb);
     if (problem) {
@@ -167,6 +169,7 @@ export function ImageUpload() {
     setFile(null);
     setKind(null);
     setChecking(false);
+    setPicked(false);
     setResult(null);
     setCapturedAt('');
     setLocalError(null);
@@ -179,7 +182,7 @@ export function ImageUpload() {
     return (
       <div className="card">
         <EmptyState icon={<Cpu aria-hidden="true" />} title="Nenhum sensor ativo" action={<Link to="/sensores" className="btn btn-secondary btn-sm">Ir para sensores</Link>}>
-          Toda análise é associada a um sensor (talhão e variedade). Cadastre ou reative um sensor para enviar imagens.
+          Cada foto fica ligada a um sensor, que indica o talhão e a variedade. Cadastre ou reative um sensor para enviar fotos.
         </EmptyState>
       </div>
     );
@@ -205,7 +208,7 @@ export function ImageUpload() {
           <CircleCheck aria-hidden="true" />
           <div>
             <strong>Análise {result.id} registrada</strong>
-            <span>A leitura já aparece no histórico, nos indicadores e na página do sensor.</span>
+            <span>O resultado já aparece no histórico, na visão geral e na página do sensor.</span>
           </div>
           <div className="row" style={{ gap: 8, marginLeft: 'auto' }}>
             <Link to={`/historico/${result.id}`} className="btn btn-secondary btn-sm">
@@ -260,7 +263,7 @@ export function ImageUpload() {
                   <div className="dropzone-nopreview" role="status">
                     <FileImage aria-hidden="true" />
                     <strong>Foto {kind ? KIND_LABEL[kind] : ''} pronta para envio</strong>
-                    <span>Este navegador não mostra a prévia deste formato. A foto será convertida no servidor e aparecerá no resultado.</span>
+                    <span>Este navegador não mostra a prévia deste tipo de foto, mas ela será analisada normalmente e aparecerá no resultado.</span>
                   </div>
                 )}
                 <button className="icon-btn dropzone-clear" onClick={reset} aria-label="Remover foto" disabled={mutation.isPending}>
@@ -271,9 +274,7 @@ export function ImageUpload() {
               <div className="dropzone-empty">
                 <ImageUp aria-hidden="true" />
                 <strong>{checking ? 'Conferindo o arquivo…' : 'Arraste a foto do cacho aqui'}</strong>
-                <span>
-                  {ACCEPTED_FORMATS_TEXT} · até {maxMb} MB · os metadados (inclusive GPS) são removidos no servidor
-                </span>
+                <span>Escolha um arquivo do aparelho ou tire a foto agora.</span>
                 <div className="dropzone-actions">
                   <button type="button" className="btn btn-secondary btn-sm" onClick={() => input.current?.click()} disabled={checking}>
                     <FileImage /> Escolher arquivo
@@ -294,10 +295,18 @@ export function ImageUpload() {
               {dims ? ` · ${dims.width} × ${dims.height} px` : ''}
             </p>
           )}
+          {picked && (
+            <div className="notice formats-notice" role="note">
+              <Info aria-hidden="true" />
+              <span>
+                {FORMATS_NOTICE} Tamanho máximo: {maxMb} MB.
+              </span>
+            </div>
+          )}
         </div>
         <div className="form">
           <div className="field">
-            <label htmlFor="up-sensor">Sensor / talhão</label>
+            <label htmlFor="up-sensor">Sensor e talhão</label>
             <select id="up-sensor" className="select" value={sensorId} onChange={(e) => setSensorId(e.target.value)} disabled={mutation.isPending}>
               {active.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -307,14 +316,12 @@ export function ImageUpload() {
             </select>
             {sensor && (
               <span className="field-hint">
-                Variedade do talhão: {VARIETY_BY_ID[sensor.varietyId]?.name ?? sensor.varietyId}.
-                {model.data && !model.data.yoloLoaded && ' A análise de cor usa essa informação como variedade.'}
-                {model.data?.card?.task === 'deteccao_cachos' && ' O modelo localiza os cachos; a variedade registrada é a do talhão.'}
+                Variedade do talhão: {VARIETY_BY_ID[sensor.varietyId]?.name ?? sensor.varietyId}. Ela será registrada junto com o resultado.
               </span>
             )}
           </div>
           <div className="field">
-            <label htmlFor="up-at">Data e hora da captura</label>
+            <label htmlFor="up-at">Data e hora da foto</label>
             <input id="up-at" className="input" type="datetime-local" value={capturedAt} max={toLocalInput(new Date())} onChange={(e) => setCapturedAt(e.target.value)} disabled={mutation.isPending} />
             <span className="field-hint">Deixe em branco para usar o horário do envio.</span>
           </div>
@@ -328,7 +335,7 @@ export function ImageUpload() {
             <div className="upload-progress" role="status">
               <span className="spinner" aria-hidden="true" />
               Enviando e analisando a foto… {elapsed > 0 && `${elapsed} s`}
-              {model.data && elapsed >= 5 && <small>Limite de {model.data.timeoutSeconds.toFixed(0)} s por análise.</small>}
+              {model.data && elapsed >= 5 && <small>Pode levar até {model.data.timeoutSeconds.toFixed(0)} segundos.</small>}
             </div>
           )}
           <button className="btn btn-primary" onClick={() => mutation.mutate()} disabled={!ready || !sensorId || mutation.isPending || camera}>

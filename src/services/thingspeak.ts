@@ -8,7 +8,7 @@ import { http } from './http';
 export const getThingSpeakFeed = (period: ThingSpeakPeriod, results = 100) => http<ThingSpeakFeed>('/iot/thingspeak', { query: { period, results } });
 
 export const PERIOD_OPTIONS: { value: ThingSpeakPeriod; label: string }[] = [
-  { value: 'recent', label: 'Últimos registros' },
+  { value: 'recent', label: 'Últimas medições' },
   { value: '24h', label: '24 horas' },
   { value: '7d', label: '7 dias' },
   { value: '30d', label: '30 dias' },

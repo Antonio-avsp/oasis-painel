@@ -13,7 +13,7 @@ export function PredictedVariety({ reading }: { reading: Reading }) {
   return (
     <div className={`predicted-variety agreement-${agreement}`}>
       <div className="field-label">
-        <Sparkles aria-hidden="true" /> Variedade pela foto · previsão do modelo
+        <Sparkles aria-hidden="true" /> Variedade sugerida pela foto
       </div>
       <div className="predicted-variety-main">
         <strong>{reading.predictedVarietyName ?? reading.predictedVariety}</strong>
@@ -21,8 +21,8 @@ export function PredictedVariety({ reading }: { reading: Reading }) {
         <span className="badge predicted-variety-badge">{AGREEMENT_TEXT[agreement]}</span>
       </div>
       <p className="field-hint">
-        O modelo de variedades analisa os cachos detectados e conhece cinco variedades (Cabernet Franc, Cabernet Sauvignon, Chardonnay, Sauvignon Blanc e
-        Syrah). A variedade registrada na leitura continua sendo a do talhão.
+        É uma sugestão do sistema, que reconhece cinco variedades: Cabernet Franc, Cabernet Sauvignon, Chardonnay, Sauvignon Blanc e Syrah. A variedade registrada continua
+        sendo a do talhão.
       </p>
     </div>
   );

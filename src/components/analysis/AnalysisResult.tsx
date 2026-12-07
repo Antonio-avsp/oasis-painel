@@ -5,19 +5,19 @@ import { summarizeDetections } from '../../lib/detections';
 import { formatPct } from '../../lib/format';
 import { ReadingImage } from '../reading/ReadingImage';
 
-const KIND_LABEL = { cacho: 'Cacho', leve: 'Anomalia leve', grave: 'Anomalia grave' };
+const KIND_LABEL = { cacho: 'Cacho', leve: 'Problema leve', grave: 'Problema grave' };
 
 /** Imagem processada sem e com as caixas detectadas, lado a lado. */
 export function AnalysisComparison({ reading }: { reading: Reading }) {
   return (
     <div className="compare-grid">
       <figure>
-        <figcaption>Imagem enviada</figcaption>
+        <figcaption>Foto enviada</figcaption>
         <ReadingImage reading={reading} showBoxes={false} />
       </figure>
       <figure>
         <figcaption>
-          Com detecções <span className="muted">({reading.detections.length})</span>
+          Com marcações <span className="muted">({reading.detections.length})</span>
         </figcaption>
         <ReadingImage reading={reading} showBoxes />
       </figure>
@@ -35,19 +35,19 @@ export function DetectionSummary({ reading, anomalyMinConfidence = 0.5 }: { read
       <div className="notice notice-warn detection-empty">
         <ScanSearch />
         <span>
-          <strong>Nenhuma detecção nesta imagem.</strong> {reading.observations || 'Verifique o enquadramento, a iluminação e o foco e tente outra foto.'}
+          <strong>Nenhum cacho foi encontrado nesta foto.</strong> {reading.observations || 'Tente outra foto, com o cacho inteiro, de perto e com boa luz.'}
         </span>
       </div>
     );
   return (
     <div className="table-wrap detection-summary">
       <table className="table">
-        <caption className="sr-only">Detecções por classe</caption>
+        <caption className="sr-only">O que foi encontrado na foto</caption>
         <thead>
           <tr>
-            <th>Classe identificada</th>
+            <th>O que foi encontrado</th>
             <th>Tipo</th>
-            <th>Origem</th>
+            <th>Como foi visto</th>
             <th className="num">Quantidade</th>
             <th className="num">Confiança máx.</th>
             <th className="num">Confiança média</th>
@@ -69,8 +69,8 @@ export function DetectionSummary({ reading, anomalyMinConfidence = 0.5 }: { read
         </tbody>
       </table>
       <p className="muted small detection-foot">
-        Anomalias com confiança abaixo de {formatPct(anomalyMinConfidence)} não alteram a classificação.
-        {kind === 'cluster' && ' Para as anomalias da análise de cor, o valor é um índice da regra (fração da área do cacho), não uma probabilidade.'}
+        Problemas com confiança abaixo de {formatPct(anomalyMinConfidence)} não mudam a classificação.
+        {kind === 'cluster' && ' Para os problemas de cor, o valor indica a parte do cacho afetada.'}
       </p>
     </div>
   );

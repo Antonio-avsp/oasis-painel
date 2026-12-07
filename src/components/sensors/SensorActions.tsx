@@ -52,7 +52,7 @@ export function SensorEditModal({ sensor, onClose }: { sensor: Sensor | null; on
       {sensor && (
         <div className="modal-body">
           <h2 className="modal-title">Editar {sensor.id}</h2>
-          <p className="muted small">O código do sensor não pode ser alterado: ele identifica o dispositivo e o token de envio.</p>
+          <p className="muted small">O código do sensor não pode ser alterado, porque é ele que identifica o equipamento.</p>
           <SensorForm
             key={sensor.id}
             initial={sensor}
@@ -107,7 +107,7 @@ export function SensorDeleteModal({ sensor, onClose, onDeleted }: { sensor: Sens
       {sensor && (
         <div className="modal-body">
           <h2 className="modal-title">
-            Excluir o sensor {sensor.id} — {sensor.name}?
+            Excluir o sensor {sensor.id} ({sensor.name})?
           </h2>
           <p className="muted small">
             {sensor.block} · {sensor.location}
@@ -119,8 +119,8 @@ export function SensorDeleteModal({ sensor, onClose, onDeleted }: { sensor: Sens
             </p>
           ) : (
             <p>
-              O cadastro, as medições ambientais e a telemetria do dispositivo serão removidos definitivamente, e o token do dispositivo deixará de funcionar. A exclusão fica
-              registrada na auditoria.
+              O cadastro, as medições do clima e os dados de bateria e sinal serão apagados para sempre, e o sensor não poderá mais enviar dados. A exclusão fica registrada
+              no histórico de atividades.
             </p>
           )}
           {error && (

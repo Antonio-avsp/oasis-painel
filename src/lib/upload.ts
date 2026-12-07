@@ -1,7 +1,13 @@
 import { formatBytes } from './format';
 
 /** Formatos aceitos pela API (identificados pelo conteúdo do arquivo; o servidor converte tudo para JPEG). */
-export const ACCEPTED_FORMATS_TEXT = 'JPEG, PNG, WEBP, HEIC/HEIF, AVIF, BMP ou TIFF';
+export const FORMAT_NAMES = ['JPG', 'JPEG', 'PNG', 'WEBP', 'HEIC', 'HEIF', 'AVIF', 'BMP', 'TIFF'];
+const joinList = (items: string[], last: string) => `${items.slice(0, -1).join(', ')} ${last} ${items[items.length - 1]}`;
+/** "JPG, JPEG, … e TIFF": usado no card informativo. */
+export const FORMATS_AND = joinList(FORMAT_NAMES, 'e');
+/** "JPG, JPEG, … ou TIFF": usado nas mensagens de erro. */
+export const ACCEPTED_FORMATS_TEXT = joinList(FORMAT_NAMES, 'ou');
+export const FORMATS_NOTICE = `São aceitos apenas os seguintes formatos de imagens: ${FORMATS_AND}.`;
 export const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'image/avif', 'image/bmp', 'image/tiff'];
 const ACCEPTED_EXTENSIONS = ['.jpg', '.jpeg', '.jfif', '.png', '.webp', '.heic', '.heif', '.avif', '.bmp', '.tif', '.tiff'];
 /** Valor do atributo `accept` do seletor de arquivos (tipos MIME e extensões: alguns sistemas não informam o tipo do HEIC). */
@@ -46,21 +52,21 @@ export async function readImageKind(file: Blob): Promise<ImageKind | null> {
 export function validateImageFile(file: { name: string; type: string; size: number }, maxMb: number): string | null {
   const name = file.name.toLowerCase();
   if (file.type === 'image/gif' || name.endsWith('.gif'))
-    return 'GIF não é aceito: tem no máximo 256 cores, o que distorce a análise de cor dos cachos. Envie a foto original.';
+    return `Este formato de imagem não é aceito. Envie a foto em ${ACCEPTED_FORMATS_TEXT}.`;
   const knownType = ACCEPTED_IMAGE_TYPES.includes(file.type);
   const knownExtension = ACCEPTED_EXTENSIONS.some((ext) => name.endsWith(ext));
   // Alguns sistemas (ex.: Windows com HEIC) não informam o tipo; nesse caso vale a extensão, e o conteúdo é conferido depois.
   if (!knownType && !(file.type === '' && knownExtension) && !(file.type === 'application/octet-stream' && knownExtension))
-    return `Formato não suportado. Envie uma foto ${ACCEPTED_FORMATS_TEXT}.`;
+    return `Este formato de arquivo não é aceito. Envie a foto em ${ACCEPTED_FORMATS_TEXT}.`;
   if (file.size === 0) return 'O arquivo está vazio.';
-  if (file.size > maxMb * 1024 * 1024) return `A imagem tem ${formatBytes(file.size)}; o limite é ${maxMb} MB.`;
+  if (file.size > maxMb * 1024 * 1024) return `A foto tem ${formatBytes(file.size)}. O tamanho máximo é ${maxMb} MB.`;
   return null;
 }
 
 /** Confere o conteúdo: o arquivo precisa ser de fato uma imagem num formato aceito (ex.: PDF renomeado para .jpg é recusado). */
 export function contentProblem(kind: ImageKind | null): string | null {
-  if (kind === null) return `O conteúdo do arquivo não é de uma imagem ${ACCEPTED_FORMATS_TEXT}. Ele pode estar corrompido ou ter sido renomeado.`;
-  if (kind === 'gif') return 'Este arquivo é um GIF (mesmo com outra extensão). Envie a foto original em JPEG, PNG, WEBP ou HEIC.';
+  if (kind === null) return `Não conseguimos abrir este arquivo como foto. Ele pode estar danificado. Envie uma foto em ${ACCEPTED_FORMATS_TEXT}.`;
+  if (kind === 'gif') return `Este formato de imagem não é aceito. Envie a foto em ${ACCEPTED_FORMATS_TEXT}.`;
   return null;
 }
 
@@ -69,7 +75,7 @@ export function decodeImage(url: string): Promise<{ width: number; height: numbe
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight });
-    img.onerror = () => reject(new Error('Não foi possível ler a imagem: o arquivo parece corrompido ou não é uma foto válida.'));
+    img.onerror = () => reject(new Error('Não conseguimos abrir esta foto. O arquivo pode estar danificado. Tente outra foto.'));
     img.src = url;
   });
 }

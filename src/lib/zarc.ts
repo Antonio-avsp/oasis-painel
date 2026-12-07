@@ -26,4 +26,4 @@ export function monthsCovered(w: AgritecWindow): number[] {
 export const filterByRisk = (windows: AgritecWindow[], maxRisk: number) => windows.filter((w) => w.risk === null || w.risk <= maxRisk);
 
 /** "Safra 2026/2027" quando informada. */
-export const formatHarvest = (w: AgritecWindow) => (w.harvestStart && w.harvestEnd ? `${w.harvestStart}/${w.harvestEnd}` : w.harvestStart ? `${w.harvestStart}` : '—');
+export const formatHarvest = (w: AgritecWindow) => (w.harvestStart && w.harvestEnd ? `${w.harvestStart}/${w.harvestEnd}` : w.harvestStart ? `${w.harvestStart}` : '-');

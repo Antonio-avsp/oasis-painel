@@ -18,40 +18,50 @@ export function analysisKind(modelVersion: string): AnalysisKind {
 
 /** Rótulo honesto para a variedade: só o YOLO treinado identifica a uva pela imagem. */
 export const VARIETY_ROW_LABEL: Record<AnalysisKind, string> = {
-  cluster: 'Variedade (cadastro do talhão)',
+  cluster: 'Variedade do talhão',
   yolo: 'Uva identificada',
-  color: 'Variedade (cadastro do talhão)',
-  import: 'Variedade (informada no arquivo)',
-  demo: 'Variedade (dado sintético)',
+  color: 'Variedade do talhão',
+  import: 'Variedade informada na planilha',
+  demo: 'Variedade (exemplo)',
   other: 'Variedade',
 };
 
 export const DETECTOR_LABEL: Record<string, string> = {
-  color: 'Análise de cor (HSV)',
-  yolo: 'Modelo YOLO treinado',
+  color: 'Análise das cores da foto',
+  yolo: 'Análise automática da foto',
 };
 
 /** Rótulo da confiança exibida: probabilidade do modelo ou índice da regra de cor. */
 export const CONFIDENCE_LABEL: Record<AnalysisKind, string> = {
-  cluster: 'Confiança do modelo (cacho principal)',
-  yolo: 'Confiança do modelo',
-  color: 'Índice da análise de cor',
-  import: 'Confiança (informada no arquivo)',
-  demo: 'Confiança (dado sintético)',
+  cluster: 'Certeza ao encontrar o cacho',
+  yolo: 'Certeza da análise',
+  color: 'Índice de cor do cacho',
+  import: 'Confiança informada na planilha',
+  demo: 'Confiança (exemplo)',
   other: 'Confiança',
 };
 
 /** Origem de cada detecção, para o usuário saber o que é previsão do modelo e o que é regra. */
 export function detectionSource(kind: AnalysisKind, detectionKind: 'cacho' | 'anomalia'): string {
-  if (kind === 'cluster') return detectionKind === 'cacho' ? 'Modelo YOLO' : 'Análise de cor';
-  if (kind === 'yolo') return 'Modelo YOLO';
-  if (kind === 'color') return 'Análise de cor';
-  if (kind === 'import') return 'Arquivo importado';
-  if (kind === 'demo') return 'Sintético';
-  return '—';
+  if (kind === 'cluster') return detectionKind === 'cacho' ? 'Localização do cacho' : 'Cor das bagas';
+  if (kind === 'yolo') return 'Análise da foto';
+  if (kind === 'color') return 'Cor das bagas';
+  if (kind === 'import') return 'Planilha importada';
+  if (kind === 'demo') return 'Exemplo';
+  return '-';
 }
 
 /** Comparação entre a variedade prevista pela foto e a cadastrada no talhão. */
+/** Como a análise foi feita, em palavras simples (sem nomes de modelos ou versões). */
+export const ANALYSIS_LABEL: Record<AnalysisKind, string> = {
+  cluster: 'Análise automática da foto',
+  yolo: 'Análise automática da foto',
+  color: 'Análise automática das cores',
+  import: 'Importado de planilha',
+  demo: 'Exemplo de demonstração',
+  other: 'Análise automática',
+};
+
 export type VarietyAgreement = 'confere' | 'diverge' | 'fora_catalogo' | 'baixa_confianca';
 
 export function varietyAgreement(predicted: string, confidence: number, plotVarietyId: string, catalogIds: readonly string[]): VarietyAgreement {
@@ -63,7 +73,7 @@ export function varietyAgreement(predicted: string, confidence: number, plotVari
 
 export const AGREEMENT_TEXT: Record<VarietyAgreement, string> = {
   confere: 'Confere com o talhão',
-  diverge: 'Diferente do talhão — vale conferir em campo',
-  fora_catalogo: 'Variedade fora do catálogo da OASIS',
-  baixa_confianca: 'Baixa confiança — previsão incerta',
+  diverge: 'Diferente do talhão. Vale conferir no campo',
+  fora_catalogo: 'Variedade fora da lista da OASIS',
+  baixa_confianca: 'Sugestão pouco segura',
 };

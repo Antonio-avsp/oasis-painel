@@ -21,14 +21,14 @@ const PUBLIC_ITEMS: NavItem[] = [
   { to: '/uvas', label: 'Uvas', icon: Grape },
   { to: '/monitoramento', label: 'Monitoramento', icon: Activity, area: 'monitoramento' },
   { to: '/analises', label: 'Análises', icon: BarChart3, area: 'analises' },
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, area: 'dashboard' },
+  { to: '/dashboard', label: 'Visão geral', icon: LayoutDashboard, area: 'dashboard' },
   { to: '/sobre', label: 'Sobre', icon: Info },
 ];
 
 /** Menu de quem entrou: só as áreas liberadas para o perfil. */
 const APP_ITEMS: NavItem[] = [
   { to: '/', label: 'Início', icon: House },
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, area: 'dashboard' },
+  { to: '/dashboard', label: 'Visão geral', icon: LayoutDashboard, area: 'dashboard' },
   { to: '/sensores', label: 'Sensores', icon: Cpu, area: 'sensores' },
   { to: '/monitoramento', label: 'Monitoramento', icon: Activity, area: 'monitoramento' },
   { to: '/analises', label: 'Análises', icon: BarChart3, area: 'analises' },
@@ -73,7 +73,7 @@ export function Navbar() {
   return (
     <header className={`nav ${user ? 'nav--app' : ''} ${scrolled || open ? 'is-scrolled' : ''}`}>
       <div className="container nav-inner">
-        <Link to="/" aria-label="OASIS — página inicial">
+        <Link to="/" aria-label="OASIS, página inicial">
           <Brand />
         </Link>
 
@@ -103,7 +103,7 @@ export function Navbar() {
                     <span>
                       {user.email} · {ROLE_LABEL[user.role]}
                     </span>
-                    <span className="org-chip">{user.organizationName ?? 'Plataforma (todas as organizações)'}</span>
+                    <span className="org-chip">{user.organizationName ?? 'Todas as empresas'}</span>
                   </div>
                   <Link to="/conta" role="menuitem">
                     <UserRound /> Minha conta

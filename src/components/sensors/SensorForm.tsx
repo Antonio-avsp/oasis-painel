@@ -49,14 +49,14 @@ export function SensorForm({
     if (!initial && !/^[A-Z0-9][A-Z0-9_-]{1,19}$/.test(code)) err.id = 'Use de 2 a 20 caracteres: letras, números, "-" ou "_" (ex.: S-001).';
     if (name.trim().length < 2) err.name = 'Informe o nome do sensor.';
     if (!block.trim()) err.block = 'Informe o bloco ou talhão.';
-    if (!location.trim()) err.location = 'Informe a localização (ex.: fileira).';
+    if (!location.trim()) err.location = 'Informe onde o sensor está (ex.: fileira 12).';
     if (!varietyId) err.varietyId = 'Selecione a variedade do talhão.';
     const la = parseCoord(lat);
     const ln = parseCoord(lng);
-    if ((la === null) !== (ln === null)) err.lat = 'Informe latitude e longitude juntas (ou deixe as duas vazias).';
+    if ((la === null) !== (ln === null)) err.lat = 'Preencha latitude e longitude juntas ou deixe as duas vazias.';
     else if (la !== null && (Number.isNaN(la) || la < -90 || la > 90)) err.lat = 'Latitude deve estar entre −90 e 90.';
     else if (ln !== null && (Number.isNaN(ln) || ln < -180 || ln > 180)) err.lat = 'Longitude deve estar entre −180 e 180.';
-    else if (la === 0 && ln === 0) err.lat = 'Coordenadas 0,0 não são válidas.';
+    else if (la === 0 && ln === 0) err.lat = 'A localização 0,0 não é válida.';
     const iv = Number(captureInterval);
     if (!Number.isInteger(iv) || iv < 5 || iv > 1440) err.interval = 'Intervalo entre 5 e 1440 minutos.';
     setErrors(err);
@@ -92,7 +92,7 @@ export function SensorForm({
           {fieldError('name')}
         </div>
         <div className="field">
-          <label htmlFor="sf-block">Bloco / talhão *</label>
+          <label htmlFor="sf-block">Bloco ou talhão *</label>
           <input id="sf-block" className="input" value={block} onChange={(e) => setBlock(e.target.value)} placeholder="Bloco A" maxLength={40} aria-invalid={!!errors.block} />
           {fieldError('block')}
         </div>
@@ -114,7 +114,7 @@ export function SensorForm({
           {fieldError('varietyId')}
         </div>
         <div className="field">
-          <label htmlFor="sf-interval">Intervalo de captura (min)</label>
+          <label htmlFor="sf-interval">Intervalo entre fotos (minutos)</label>
           <input id="sf-interval" className="input" type="number" min={5} max={1440} value={captureInterval} onChange={(e) => setCaptureInterval(e.target.value)} aria-invalid={!!errors.interval} />
           {fieldError('interval')}
         </div>
@@ -128,7 +128,7 @@ export function SensorForm({
         </div>
         {errors.lat && <div className="field-error span-2">{errors.lat}</div>}
         <div className="field">
-          <label htmlFor="sf-device">Dispositivo</label>
+          <label htmlFor="sf-device">Modelo do equipamento</label>
           <input id="sf-device" className="input" value={device} onChange={(e) => setDevice(e.target.value)} placeholder="ESP32-CAM (OV2640)" maxLength={60} />
         </div>
         <div className="field">
@@ -137,12 +137,12 @@ export function SensorForm({
         </div>
         {initial && (
           <div className="field">
-            <label htmlFor="sf-fw">Firmware</label>
+            <label htmlFor="sf-fw">Versão do software</label>
             <input id="sf-fw" className="input" value={firmware} onChange={(e) => setFirmware(e.target.value)} maxLength={20} />
           </div>
         )}
       </div>
-      <p className="form-hint">Sem coordenadas, o sensor funciona normalmente mas não aparece no mapa. Bateria, sinal e firmware são atualizados pelo próprio dispositivo.</p>
+      <p className="form-hint">Sem latitude e longitude, o sensor funciona normalmente, mas não aparece no mapa. Bateria, sinal e versão do software são informados pelo próprio sensor.</p>
       {serverError && (
         <div className="form-error" role="alert">
           {serverError}

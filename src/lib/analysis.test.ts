@@ -11,15 +11,15 @@ describe('origem do resultado da análise', () => {
   });
 
   it('não apresenta a variedade do talhão como identificada pelo modelo de cachos', () => {
-    expect(VARIETY_ROW_LABEL.cluster).toBe('Variedade (cadastro do talhão)');
+    expect(VARIETY_ROW_LABEL.cluster).toBe('Variedade do talhão');
     expect(VARIETY_ROW_LABEL.yolo).toBe('Uva identificada');
     expect(CONFIDENCE_LABEL.color).toMatch(/Índice/);
   });
 
   it('indica se cada detecção veio do modelo ou da regra de cor', () => {
-    expect(detectionSource('cluster', 'cacho')).toBe('Modelo YOLO');
-    expect(detectionSource('cluster', 'anomalia')).toBe('Análise de cor');
-    expect(detectionSource('color', 'cacho')).toBe('Análise de cor');
+    expect(detectionSource('cluster', 'cacho')).toBe('Localização do cacho');
+    expect(detectionSource('cluster', 'anomalia')).toBe('Cor das bagas');
+    expect(detectionSource('color', 'cacho')).toBe('Cor das bagas');
   });
 });
 

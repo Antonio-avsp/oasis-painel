@@ -5,7 +5,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { PageHeader } from '../components/layout/PageHeader';
 import { EmptyState, ErrorState, errorMessage, LoadingBlock } from '../components/ui/States';
 import { useToast } from '../components/ui/Toast';
-import { IMPORT_KIND_LABEL, IMPORT_STATUS_LABEL } from '../data/labels';
+import { IMPORT_COLUMN_LABEL, IMPORT_KIND_LABEL, IMPORT_STATUS_LABEL } from '../data/labels';
 import type { ImportJob, ImportKind, ImportPreview, RowError } from '../data/types';
 import { useImports } from '../hooks/queries';
 import { formatBytes, formatDateTime, formatNumber } from '../lib/format';
@@ -15,32 +15,32 @@ const KINDS: { kind: ImportKind; icon: typeof Cpu; text: string; required: strin
   {
     kind: 'readings',
     icon: ScanSearch,
-    text: 'Resultados de análises já realizadas (planilhas de campo, outro sistema, laboratório).',
-    required: ['sensor_id', 'captured_at', 'quality', 'confidence'],
-    optional: ['variety_id', 'maturation', 'classification', 'visual_condition', 'observations', 'clusters_detected', 'model_version'],
+    text: 'Resultados de análises que você já tem, como planilhas de campo ou de laboratório.',
+    required: ['sensor', 'data_hora', 'qualidade', 'confianca'],
+    optional: ['variedade', 'maturacao', 'classificacao', 'condicao_visual', 'observacoes', 'cachos'],
   },
   {
     kind: 'sensors',
     icon: Cpu,
-    text: 'Cadastro de vários sensores de uma vez. Os tokens dos dispositivos são gerados depois, na página de cada sensor.',
-    required: ['id', 'name', 'block', 'location', 'variety_id'],
-    optional: ['latitude', 'longitude', 'device', 'firmware', 'capture_interval_min', 'installed_at'],
+    text: 'Cadastre vários sensores de uma vez. A chave de acesso de cada um é gerada depois, na página do sensor.',
+    required: ['codigo', 'nome', 'bloco', 'localizacao', 'variedade'],
+    optional: ['latitude', 'longitude', 'dispositivo', 'versao_software', 'intervalo', 'instalado_em'],
   },
   {
     kind: 'environment',
     icon: Thermometer,
-    text: 'Temperatura, umidade, luminosidade e umidade do solo por sensor e horário (estação, datalogger).',
-    required: ['sensor_id', 'measured_at'],
-    optional: ['temperature_c', 'humidity_pct', 'luminosity_lux', 'soil_moisture_pct'],
+    text: 'Temperatura, umidade, luminosidade e umidade do solo de cada sensor, com data e hora.',
+    required: ['sensor', 'medido_em'],
+    optional: ['temperatura', 'umidade', 'luminosidade', 'umidade_solo'],
   },
 ];
 
 const ACCEPT = '.csv,.txt,.xlsx,.json';
 const ISO_DATETIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 
-/** Valor da amostra: datas/horas no horário local, vazios como "—". */
+/** Valor da amostra: datas/horas no horário local, vazios como "-". */
 function cell(v: string | number | null | undefined) {
-  if (v === null || v === undefined || v === '') return '—';
+  if (v === null || v === undefined || v === '') return '-';
   if (typeof v === 'string' && ISO_DATETIME.test(v)) return formatDateTime(v);
   return String(v);
 }
@@ -62,8 +62,8 @@ function ErrorTable({ errors, total }: { errors: RowError[]; total?: number }) {
         <tbody>
           {shown.map((e, i) => (
             <tr key={i}>
-              <td className="num mono">{e.row || '—'}</td>
-              <td className="mono">{e.field ?? '—'}</td>
+              <td className="num mono">{e.row || '-'}</td>
+              <td>{e.field ? (IMPORT_COLUMN_LABEL[e.field] ?? e.field) : '-'}</td>
               <td>{e.message}</td>
             </tr>
           ))}
@@ -87,8 +87,8 @@ function PreviewPanel({ preview, kind, onConfirm, onCancel, running, runError }:
     <section className="card card-pad">
       <div className="card-head">
         <div>
-          <h3 className="card-title">Pré-visualização · {preview.filename}</h3>
-          <p className="card-sub">Validação feita pelo servidor. Nada foi gravado ainda.</p>
+          <h3 className="card-title">Conferência · {preview.filename}</h3>
+          <p className="card-sub">Confira antes de importar. Nada foi gravado ainda.</p>
         </div>
       </div>
       <div className="import-counts">
@@ -118,9 +118,7 @@ function PreviewPanel({ preview, kind, onConfirm, onCancel, running, runError }:
               <thead>
                 <tr>
                   {columns.map((c) => (
-                    <th key={c} className="mono">
-                      {c}
-                    </th>
+                    <th key={c}>{IMPORT_COLUMN_LABEL[c] ?? c}</th>
                   ))}
                 </tr>
               </thead>
@@ -151,7 +149,7 @@ function PreviewPanel({ preview, kind, onConfirm, onCancel, running, runError }:
         <fieldset className="radio-group">
           <legend>Registros que já existem ({formatNumber(preview.duplicates)})</legend>
           <label>
-            <input type="radio" name="dup" checked={mode === 'skip'} onChange={() => setMode('skip')} /> Ignorar — manter o que já está gravado
+            <input type="radio" name="dup" checked={mode === 'skip'} onChange={() => setMode('skip')} /> Manter o que já está gravado
           </label>
           <label>
             <input type="radio" name="dup" checked={mode === 'update'} onChange={() => setMode('update')} /> Atualizar com os valores do arquivo
@@ -181,7 +179,7 @@ function JobResult({ job, onAgain }: { job: ImportJob; onAgain: () => void }) {
         <div>
           <strong>Importação {IMPORT_STATUS_LABEL[job.status]?.toLowerCase()}</strong>
           <span>
-            {formatNumber(job.inserted)} inserido(s) · {formatNumber(job.updated)} atualizado(s) · {formatNumber(job.duplicates)} já existente(s) ignorado(s) · {formatNumber(job.invalid)} com erro
+            {formatNumber(job.inserted)} novo(s) · {formatNumber(job.updated)} atualizado(s) · {formatNumber(job.duplicates)} já existia(m) · {formatNumber(job.invalid)} com erro
           </span>
         </div>
       </div>
@@ -206,7 +204,7 @@ function JobsHistory() {
       <div className="card-head card-pad" style={{ marginBottom: 0 }}>
         <div>
           <h3 className="card-title">Importações anteriores</h3>
-          <p className="card-sub">Últimas 50 execuções, com resultado e erros por linha</p>
+          <p className="card-sub">As 50 importações mais recentes, com o resultado de cada uma</p>
         </div>
       </div>
       {jobs.isPending ? (
@@ -248,7 +246,7 @@ function JobsHistory() {
                     <td data-label="Atualizados" className="num">{formatNumber(j.updated)}</td>
                     <td data-label="Ignorados" className="num">{formatNumber(j.duplicates)}</td>
                     <td data-label="Com erro" className="num">{formatNumber(j.invalid)}</td>
-                    <td data-label="Responsável">{j.createdByName ?? '—'}</td>
+                    <td data-label="Responsável">{j.createdByName ?? '-'}</td>
                     <td data-label="">
                       {j.errors.length > 0 && (
                         <button className="btn btn-ghost btn-sm" onClick={() => setOpen(open === j.id ? null : j.id)} aria-expanded={open === j.id}>
@@ -313,8 +311,8 @@ export default function Import() {
   const pick = (f: File | undefined) => {
     reset();
     if (!f) return;
-    if (!/\.(csv|txt|xlsx|json)$/i.test(f.name)) return setLocalError('Formato não suportado. Use CSV, Excel (.xlsx) ou JSON.');
-    if (f.size > MAX_MB * 1024 * 1024) return setLocalError(`O arquivo tem ${formatBytes(f.size)}; o limite é ${MAX_MB} MB.`);
+    if (!/\.(csv|txt|xlsx|json)$/i.test(f.name)) return setLocalError('Este tipo de arquivo não é aceito. Use uma planilha do Excel (.xlsx), um arquivo CSV ou JSON.');
+    if (f.size > MAX_MB * 1024 * 1024) return setLocalError(`O arquivo tem ${formatBytes(f.size)}. O tamanho máximo é ${MAX_MB} MB.`);
     setFile(f);
     preview.mutate(f);
   };
@@ -328,7 +326,7 @@ export default function Import() {
   return (
     <div className="page">
       <PageHeader eyebrow="Dados de campo"
-        title="Importação de dados" description="Traga dados reais de planilhas e outros sistemas. Cada linha é validada; duplicados e erros são identificados antes de gravar." />
+        title="Importar planilhas" description="Traga dados que você já tem em planilhas. Antes de gravar, mostramos o que será importado e quais linhas têm problemas." />
 
       <div className="kind-grid" role="radiogroup" aria-label="Tipo de dado">
         {KINDS.map((k) => (
@@ -359,34 +357,34 @@ export default function Import() {
               {preview.isPending ? (
                 <div className="dropzone-empty" role="status">
                   <span className="spinner" aria-hidden="true" />
-                  <strong>Validando {file?.name}…</strong>
+                  <strong>Conferindo {file?.name}…</strong>
                 </div>
               ) : (
                 <button type="button" className="dropzone-empty" onClick={() => input.current?.click()}>
                   <FileUp aria-hidden="true" />
                   <strong>Arraste o arquivo ou clique para escolher</strong>
-                  <span>CSV (; ou ,), Excel .xlsx ou JSON · até {MAX_MB} MB</span>
+                  <span>Planilha do Excel, CSV ou JSON · até {MAX_MB} MB</span>
                 </button>
               )}
               <input ref={input} type="file" accept={ACCEPT} hidden onChange={(e) => pick(e.target.files?.[0])} />
             </div>
             <div className="import-help">
               <h3 className="card-title">{IMPORT_KIND_LABEL[kind]}</h3>
-              <p className="muted small">Cabeçalhos em português também são aceitos (ex.: “data_hora”, “qualidade”, “variedade”, “temperatura”).</p>
+              <p className="muted small">A primeira linha da planilha deve ter os nomes das colunas abaixo. O jeito mais fácil é baixar o modelo e preencher.</p>
               <dl className="kv">
-                <dt>Obrigatórias</dt>
+                <dt>Colunas obrigatórias</dt>
                 <dd className="mono small">{def.required.join(', ')}</dd>
-                <dt>Opcionais</dt>
+                <dt>Colunas opcionais</dt>
                 <dd className="mono small">{def.optional.join(', ')}</dd>
               </dl>
               <ul className="bullets small">
-                <li>Datas em dd/mm/aaaa hh:mm ou ISO 8601; sem fuso = horário da propriedade.</li>
-                <li>Números com vírgula ou ponto decimal; confiança em 0–1 ou 0–100.</li>
+                <li>Datas no formato dd/mm/aaaa hh:mm.</li>
+                <li>Números com vírgula ou ponto{kind === 'readings' ? '; confiança de 0 a 1 ou de 0 a 100' : ''}.</li>
                 {kind !== 'sensors' && <li>Os sensores precisam estar cadastrados antes.</li>}
                 {kind === 'readings' && <li>Qualidade: Boa, Atenção ou Necessita atenção.</li>}
               </ul>
               <button className="btn btn-secondary btn-sm" onClick={() => void downloadTemplate(kind).catch((e) => toast.error(errorMessage(e)))}>
-                <Download /> Baixar modelo CSV
+                <Download /> Baixar modelo de planilha
               </button>
             </div>
           </div>
