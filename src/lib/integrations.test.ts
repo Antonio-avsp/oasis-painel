@@ -62,8 +62,9 @@ describe('validação de imagem', () => {
     expect(validateImageFile({ ...ok, type: 'image/webp' }, 8)).toBeNull();
   });
   it('rejeita formatos, arquivos vazios e grandes demais com mensagens claras', () => {
-    expect(validateImageFile({ name: 'IMG_1.HEIC', type: '', size: 10 }, 8)).toMatch(/HEIC/);
-    expect(validateImageFile({ ...ok, type: 'image/gif' }, 8)).toMatch(/JPEG, PNG ou WEBP/);
+    expect(validateImageFile({ name: 'IMG_1.HEIC', type: '', size: 10 }, 8)).toBeNull(); // HEIC agora é convertido pela API
+    expect(validateImageFile({ ...ok, name: 'a.gif', type: 'image/gif' }, 8)).toMatch(/256 cores/);
+    expect(validateImageFile({ ...ok, name: 'a.pdf', type: 'application/pdf' }, 8)).toMatch(/JPEG, PNG, WEBP, HEIC\/HEIF/);
     expect(validateImageFile({ ...ok, size: 0 }, 8)).toMatch(/vazio/);
     expect(validateImageFile({ ...ok, size: 9 * 1024 * 1024 }, 8)).toMatch(/limite é 8 MB/);
   });

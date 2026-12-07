@@ -1,21 +1,25 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { CircleCheck, Cpu, ImageUp, RotateCcw, Upload, X } from 'lucide-react';
+import { Camera, CircleCheck, Cpu, FileImage, ImageUp, RotateCcw, Upload, X } from 'lucide-react';
 import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { Link } from 'react-router-dom';
 import type { Reading } from '../../data/types';
 import { VARIETY_BY_ID } from '../../data/varieties';
 import { useAnalysisModel, useSensors } from '../../hooks/queries';
 import { formatBytes, toLocalInput } from '../../lib/format';
-import { ACCEPTED_IMAGE_TYPES, decodeImage, validateImageFile } from '../../lib/upload';
+import { cameraSupport, SUPPORT_MESSAGE } from '../../lib/camera';
+import { ACCEPT_ATTRIBUTE, ACCEPTED_FORMATS_TEXT, contentProblem, decodeImage, readImageKind, SERVER_CONVERTED, validateImageFile, type ImageKind } from '../../lib/upload';
 import { uploadImage } from '../../services/api';
 import { ApiError } from '../../services/http';
 import { EmptyState, errorMessage, LoadingBlock } from '../ui/States';
 import { useToast } from '../ui/Toast';
 import { AnalysisComparison, DetectionSummary } from './AnalysisResult';
+import { CameraCapture } from './CameraCapture';
 import { ModelInfo } from './ModelInfo';
 import { ReadingDetail } from './ReadingDetail';
 
-const STEPS = ['Escolha a foto', 'Confira a prévia', 'Envie para análise', 'Veja o resultado'];
+const STEPS = ['Escolha ou tire a foto', 'Confira a prévia', 'Envie para análise', 'Veja o resultado'];
+
+const KIND_LABEL: Record<ImageKind, string> = { jpeg: 'JPEG', png: 'PNG', webp: 'WEBP', heif: 'HEIC/HEIF', avif: 'AVIF', bmp: 'BMP', tiff: 'TIFF', gif: 'GIF' };
 
 /** Orientação prática conforme o erro devolvido pela API. */
 function errorHint(error: unknown): string | null {
@@ -23,7 +27,7 @@ function errorHint(error: unknown): string | null {
   if (error.isNetwork) return 'Confira se a API está em execução e tente novamente.';
   if (error.status === 409) return 'Escolha outro horário de captura ou deixe o campo em branco para usar o horário do envio.';
   if (error.status === 413) return 'Reduza a resolução ou comprima a foto antes de enviar.';
-  if (error.status === 415) return 'Envie uma foto JPEG, PNG ou WEBP que abra normalmente no computador ou no celular.';
+  if (error.status === 415) return `Envie uma foto ${ACCEPTED_FORMATS_TEXT} que abra normalmente no computador ou no celular.`;
   if (error.status === 503 || error.status === 504) return 'O serviço de análise está ocupado ou indisponível. Aguarde alguns instantes e envie novamente.';
   return null;
 }
@@ -53,7 +57,13 @@ export function ImageUpload() {
   const [localError, setLocalError] = useState<string | null>(null);
   const [drag, setDrag] = useState(false);
   const [result, setResult] = useState<Reading | null>(null);
+  const [kind, setKind] = useState<ImageKind | null>(null);
+  const [noPreview, setNoPreview] = useState(false);
+  const [camera, setCamera] = useState(false);
+  const [checking, setChecking] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const cameraInput = useRef<HTMLInputElement>(null);
+  const pickToken = useRef(0);
   const active = (sensors.data ?? []).filter((s) => s.active);
   const maxMb = model.data?.maxUploadMb ?? 8;
 
@@ -62,7 +72,10 @@ export function ImageUpload() {
   }, [active, sensorId]);
 
   // Prévia só depois de o navegador conseguir decodificar a imagem (arquivos corrompidos param aqui).
+  // HEIC/HEIF, TIFF e AVIF nem sempre abrem no navegador (só no Safari, por exemplo): o conteúdo já foi
+  // conferido pela assinatura, então o envio segue sem prévia e a API converte a foto.
   useEffect(() => {
+    setNoPreview(false);
     if (!file) {
       setPreview(null);
       setDims(null);
@@ -78,6 +91,11 @@ export function ImageUpload() {
       })
       .catch((e: Error) => {
         if (!alive) return;
+        if (kind && SERVER_CONVERTED.has(kind)) {
+          setPreview(null);
+          setNoPreview(true);
+          return;
+        }
         setLocalError(e.message);
         setFile(null);
       });
@@ -85,7 +103,7 @@ export function ImageUpload() {
       alive = false;
       URL.revokeObjectURL(url);
     };
-  }, [file]);
+  }, [file, kind]);
 
   const mutation = useMutation({
     mutationFn: () => uploadImage(sensorId, file!, capturedAt ? new Date(capturedAt).toISOString() : undefined),
@@ -99,32 +117,61 @@ export function ImageUpload() {
   });
   const elapsed = useElapsed(mutation.isPending);
 
-  const pick = (f: File | undefined) => {
+  const clearInputs = () => {
+    if (input.current) input.current.value = '';
+    if (cameraInput.current) cameraInput.current.value = '';
+  };
+
+  // Validação em duas etapas: tipo/extensão/tamanho e, em seguida, a assinatura real do conteúdo.
+  const pick = async (f: File | undefined) => {
     setLocalError(null);
     mutation.reset();
     if (!f) return;
+    const token = ++pickToken.current;
     const problem = validateImageFile(f, maxMb);
     if (problem) {
       setFile(null);
-      if (input.current) input.current.value = '';
+      clearInputs();
       return setLocalError(problem);
     }
+    setChecking(true);
+    const detected = await readImageKind(f).catch(() => null);
+    if (token !== pickToken.current) return;
+    setChecking(false);
+    const contentError = contentProblem(detected);
+    if (contentError) {
+      setFile(null);
+      clearInputs();
+      return setLocalError(contentError);
+    }
+    setKind(detected);
     setFile(f);
+  };
+
+  const openCamera = () => {
+    setLocalError(null);
+    if (cameraSupport() === 'ok') return setCamera(true);
+    // Sem getUserMedia (ou fora de HTTPS): no celular, o seletor com "capture" abre o app de câmera.
+    setLocalError(SUPPORT_MESSAGE[cameraSupport() as 'insecure' | 'unsupported']);
+    cameraInput.current?.click();
   };
 
   const onDrop = (e: DragEvent) => {
     e.preventDefault();
     setDrag(false);
-    pick(e.dataTransfer.files?.[0]);
+    void pick(e.dataTransfer.files?.[0]);
   };
 
   const reset = () => {
+    pickToken.current++;
     setFile(null);
+    setKind(null);
+    setChecking(false);
     setResult(null);
     setCapturedAt('');
     setLocalError(null);
     mutation.reset();
-    if (input.current) input.current.value = '';
+    clearInputs();
   };
 
   if (sensors.isPending) return <LoadingBlock />;
@@ -137,7 +184,8 @@ export function ImageUpload() {
       </div>
     );
 
-  const step = result ? 3 : mutation.isPending ? 2 : preview ? 1 : 0;
+  const ready = Boolean(file && (preview || noPreview));
+  const step = result ? 3 : mutation.isPending ? 2 : ready ? 1 : 0;
   const stepper = (
     <ol className="upload-steps" aria-label="Etapas do envio">
       {STEPS.map((s, i) => (
@@ -184,7 +232,7 @@ export function ImageUpload() {
       <div className="upload-grid">
         <div>
           <div
-            className={`dropzone ${drag ? 'is-drag' : ''} ${preview ? 'has-file' : ''}`}
+            className={`dropzone ${drag ? 'is-drag' : ''} ${ready ? 'has-file' : ''}`}
             onDragOver={(e) => {
               e.preventDefault();
               setDrag(true);
@@ -192,25 +240,57 @@ export function ImageUpload() {
             onDragLeave={() => setDrag(false)}
             onDrop={onDrop}
           >
-            {preview ? (
+            {camera ? (
+              <CameraCapture
+                onCapture={(f) => {
+                  setCamera(false);
+                  void pick(f);
+                }}
+                onClose={() => setCamera(false)}
+                onPickFile={() => {
+                  setCamera(false);
+                  input.current?.click();
+                }}
+              />
+            ) : ready ? (
               <>
-                <img src={preview} alt="Prévia da foto selecionada" />
+                {preview ? (
+                  <img src={preview} alt="Prévia da foto selecionada" />
+                ) : (
+                  <div className="dropzone-nopreview" role="status">
+                    <FileImage aria-hidden="true" />
+                    <strong>Foto {kind ? KIND_LABEL[kind] : ''} pronta para envio</strong>
+                    <span>Este navegador não mostra a prévia deste formato. A foto será convertida no servidor e aparecerá no resultado.</span>
+                  </div>
+                )}
                 <button className="icon-btn dropzone-clear" onClick={reset} aria-label="Remover foto" disabled={mutation.isPending}>
                   <X />
                 </button>
               </>
             ) : (
-              <button type="button" className="dropzone-empty" onClick={() => input.current?.click()}>
+              <div className="dropzone-empty">
                 <ImageUp aria-hidden="true" />
-                <strong>Arraste a foto do cacho ou clique para escolher</strong>
-                <span>JPEG, PNG ou WEBP · até {maxMb} MB · os metadados (inclusive GPS) são removidos no servidor</span>
-              </button>
+                <strong>{checking ? 'Conferindo o arquivo…' : 'Arraste a foto do cacho aqui'}</strong>
+                <span>
+                  {ACCEPTED_FORMATS_TEXT} · até {maxMb} MB · os metadados (inclusive GPS) são removidos no servidor
+                </span>
+                <div className="dropzone-actions">
+                  <button type="button" className="btn btn-secondary btn-sm" onClick={() => input.current?.click()} disabled={checking}>
+                    <FileImage /> Escolher arquivo
+                  </button>
+                  <button type="button" className="btn btn-primary btn-sm" onClick={openCamera} disabled={checking}>
+                    <Camera /> Usar a câmera
+                  </button>
+                </div>
+              </div>
             )}
-            <input ref={input} type="file" accept={ACCEPTED_IMAGE_TYPES.join(',')} hidden onChange={(e) => pick(e.target.files?.[0])} />
+            <input ref={input} type="file" accept={ACCEPT_ATTRIBUTE} hidden onChange={(e) => void pick(e.target.files?.[0])} />
+            <input ref={cameraInput} type="file" accept="image/*" capture="environment" hidden onChange={(e) => void pick(e.target.files?.[0])} />
           </div>
-          {file && preview && (
+          {file && ready && (
             <p className="muted small" style={{ marginTop: 8 }}>
-              {file.name} · {formatBytes(file.size)}
+              {file.name} · {kind ? `${KIND_LABEL[kind]} · ` : ''}
+              {formatBytes(file.size)}
               {dims ? ` · ${dims.width} × ${dims.height} px` : ''}
             </p>
           )}
@@ -251,7 +331,7 @@ export function ImageUpload() {
               {model.data && elapsed >= 5 && <small>Limite de {model.data.timeoutSeconds.toFixed(0)} s por análise.</small>}
             </div>
           )}
-          <button className="btn btn-primary" onClick={() => mutation.mutate()} disabled={!preview || !sensorId || mutation.isPending}>
+          <button className="btn btn-primary" onClick={() => mutation.mutate()} disabled={!ready || !sensorId || mutation.isPending || camera}>
             <Upload /> {mutation.isError ? 'Tentar novamente' : 'Analisar foto'}
           </button>
           {model.data && <ModelInfo model={model.data} />}

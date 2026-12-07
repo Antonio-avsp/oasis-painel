@@ -33,8 +33,9 @@ function NotConfigured({ admin }: { admin: boolean }) {
       {admin ? (
         <>
           <p>
-            Defina no arquivo <code>.env</code> da API o <strong>THINGSPEAK_CHANNEL_ID</strong> do canal e, se ele for privado, a <strong>THINGSPEAK_READ_API_KEY</strong> (aba
-            “API Keys” do canal). Reinicie a API para aplicar.
+            Defina nas variáveis de ambiente da API (no Render: serviço <em>oasis-api</em> → Environment; no computador: arquivo <code>.env</code>) o{' '}
+            <strong>THINGSPEAK_CHANNEL_ID</strong> do canal e, se ele for privado, a <strong>THINGSPEAK_READ_API_KEY</strong> (aba “API Keys” do canal). A API
+            precisa ser reiniciada para aplicar.
           </p>
           <p>As credenciais MQTT do dispositivo (client ID, usuário e senha) servem para publicar no canal e não dão acesso à leitura pela API REST.</p>
         </>
