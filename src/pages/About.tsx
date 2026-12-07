@@ -214,7 +214,7 @@ export default function About() {
               status={s ? <StatusBadge level={s.yoloLoaded ? 'ok' : 'partial'} label={s.yoloLoaded ? 'YOLO em uso' : 'Análise de cor em uso'} /> : null}
             >
               <ol className="doc-flow">
-                <li>No navegador: foto JPEG, PNG ou WEBP de até 8 MB, verificada antes do envio (formato, tamanho e leitura da imagem) e exibida em prévia.</li>
+                <li>No navegador: foto escolhida do aparelho ou tirada na hora pela câmera (frontal ou traseira), em JPEG, PNG, WEBP, HEIC/HEIF, AVIF, BMP ou TIFF de até 8 MB, verificada antes do envio (formato pelo conteúdo, tamanho e leitura da imagem) e exibida em prévia.</li>
                 <li>
                   <code>POST /api/v1/ingest</code> (multipart, associado a um sensor/talhão): a API decodifica a imagem de fato (limite de 40 MP), corrige a orientação e remove
                   metadados EXIF, inclusive GPS.

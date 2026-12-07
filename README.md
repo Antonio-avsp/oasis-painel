@@ -119,7 +119,7 @@ VITE_API_URL=https://api.suaempresa.com.br npm run build
 | `/monitoramento` | todos | Canal do ThingSpeak: campos, último valor, mín./máx., gráficos (recentes, 24 h, 7 ou 30 dias) e atualização automática |
 | `/sensores` | admin, gestor, operador | Mapa, status, filtros, tabela e cartões; cadastro de sensor (admin e gestor) |
 | `/sensores/:id` | admin, gestor, operador | Indicadores, leituras por dia, ambiente, bateria e sinal; editar, gerar token, desativar, registrar medição |
-| `/analises` | admin, gestor, operador | **Enviar imagem** (validação, prévia, análise, imagem com caixas, detecções e ficha do modelo) e **Painel analítico** |
+| `/analises` | admin, gestor, operador | **Enviar imagem** (arquivo ou câmera do aparelho; JPEG, PNG, WEBP, HEIC/HEIF, AVIF, BMP e TIFF; validação pelo conteúdo, prévia, análise, imagem com caixas, detecções e ficha do modelo) e **Painel analítico** |
 | `/classificacao` | todos | Resultado por variedade, filtros, evolução e maturação |
 | `/historico` · `/historico/:id` | todos | Histórico paginado com filtros, ordenação, exportação CSV, detalhe da leitura e exclusão (admin e gestor) |
 | `/importacao` | admin, gestor | Leituras, sensores e medições (CSV, Excel, JSON) com pré-visualização e histórico |
@@ -204,7 +204,7 @@ Controles completos (RBAC, isolamento, senhas e testes): [`oasis-api/docs/segura
 ## Testes
 
 ```bash
-npm test            # Vitest: períodos, séries do ThingSpeak, janelas do Zarc, validação de upload,
+npm test            # Vitest: períodos, séries do ThingSpeak, janelas do Zarc, validação de upload (formatos pela assinatura), câmera,
                     # resumo das detecções e matriz de acesso
 npm run build       # verificação de tipos completa + build de produção
 ```
