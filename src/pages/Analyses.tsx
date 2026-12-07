@@ -175,13 +175,13 @@ export default function Analyses() {
   return (
     <div className="page">
       <PageHeader eyebrow="Inteligência de dados"
-        title="Análises" description="Envie imagens para análise e acompanhe os resultados processados pela plataforma." />
+        title="Análises" description="Envie fotos de cachos de uva e acompanhe os resultados." />
       <div className="tabs" role="tablist">
         <button role="tab" aria-selected={tab === 'enviar'} onClick={() => setTab('enviar')}>
-          <ImageUp /> Enviar imagem
+          <ImageUp /> Enviar foto
         </button>
         <button role="tab" aria-selected={tab === 'painel'} onClick={() => setTab('painel')}>
-          <BarChart3 /> Painel analítico
+          <BarChart3 /> Resultados
         </button>
       </div>
       {tab === 'enviar' ? <ImageUpload /> : <Panel />}

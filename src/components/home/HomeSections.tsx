@@ -301,7 +301,7 @@ export function Shortcuts() {
   const items = [
     { to: '/uvas', icon: Grape, title: 'Uvas', text: 'Perguntas e respostas da Embrapa, épocas de plantio e variedades.', login: false },
     { to: '/monitoramento', icon: Activity, title: 'Monitoramento', text: 'Temperatura e umidade do campo, com gráficos que se atualizam sozinhos.', login: true },
-    { to: '/analises', icon: BarChart3, title: 'Análise de imagem', text: 'Envie fotos de cachos e veja os resultados.', login: true },
+    { to: '/analises', icon: BarChart3, title: 'Análise de fotos', text: 'Envie fotos de cachos e veja os resultados.', login: true },
     { to: '/historico', icon: History, title: 'Histórico', text: 'Todas as análises, com filtros e download dos dados.', login: true },
     user
       ? { to: '/dashboard', icon: LayoutDashboard, title: 'Visão geral', text: 'Resumo dos sensores, das análises e dos alertas.', login: true }
