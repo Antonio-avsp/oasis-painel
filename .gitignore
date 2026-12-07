@@ -5,3 +5,6 @@ dist
 .DS_Store
 coverage
 *.tsbuildinfo
+
+# configuração local da CLI da Vercel (IDs do projeto e da conta)
+.vercel/
